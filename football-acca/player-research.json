@@ -2,6 +2,24 @@
   "asOf": "2026-11-30",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
+    "ENG_1_premier-league": {
+      "coventry city": {
+        "team": "Coventry City",
+        "player": "Jack Rudoni",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-11-30",
+        "athleteId": "286967"
+      },
+      "ipswich town": {
+        "team": "Ipswich Town",
+        "player": "Leif Davis",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-11-30",
+        "athleteId": "283086"
+      }
+    },
     "ENG_3_league-one": {
       "leyton orient": {
         "team": "Leyton Orient",
