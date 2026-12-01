@@ -1,11 +1,24 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { ids, jobsFrom, persist } = require('../job-defects.js');
+const { ids, jobsFrom, persist, completionInfo, sortJobs, jobNotes } = require('../job-defects.js');
 for (const file of ['index.html', 'costlog.html', 'managerdash.html']) {
   const html = fs.readFileSync(file, 'utf8');
   for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(match[1], { filename: file });
 }
+
+const history = jobsFrom({
+  liveJobs: [{id:'old',status:'completed',completedAt:{seconds:100},finalNotes:'Original live notes',progressNotes:[{text:'Waiting for part',by:'Engineer',at:'2026-11-01T10:00:00Z'}]}, {id:'new',status:'completed',completedAt:{toMillis:()=>200000}}, {id:'active',status:'active'}],
+  records: [{id:'r',liveJobId:'old',type:'adhoc',completedAt:{seconds:100},notes:'Engineer completion',progressNotes:[{text:'Waiting for part',by:'Engineer',at:'2026-11-01T10:00:00Z'}]}],
+  costEntries: [{id:'c',linkedRecordId:'r',notes:'',createdAt:{seconds:900},fullySignedOffAt:{seconds:1000}}]
+});
+assert.deepEqual(sortJobs(history).map(g=>g.key),['liveJobs/new','liveJobs/old','liveJobs/active']);
+assert.equal(completionInfo(history[0]).ms,100000);
+assert.deepEqual(jobNotes(history[0]).completion,['Engineer completion','Original live notes']);
+assert.equal(jobNotes(history[0]).progress.length,1);
+assert.equal(completionInfo(jobsFrom({liveJobs:[],records:[{id:'legacy',type:'service',signDate:'2026-11-20'}],costEntries:[]})[0]).ms,Date.parse('2026-11-20'));
+assert.equal(completionInfo(jobsFrom({liveJobs:[],records:[],costEntries:[{id:'unknown',createdAt:{seconds:900}}]})[0]).ms,0);
+
 const data = {
   liveJobs: [{ id: 'l1', jobId: 'JOB1', status: 'completed', machineId: 'm1', defectRefId: 'd1' }, { id: 'l2', jobId: 'JOB2', status: 'paused', machineId: 'm1' }],
   records: [{ id: 'r1', type: 'adhoc', recordId: 'JOB1', machineId: 'm1' }],
