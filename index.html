@@ -157,8 +157,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focu
 <div class="mode-card defect" onclick="startAdHocJob()"><h2>🧰 Raise Ad-Hoc Job</h2><p>Start your own repair job when available, including damage and VOR where required.</p></div>
 </div>
 <div class="card" style="margin-top:18px"><div class="section-title">🟠 Live Jobs <span class="badge amber" id="liveJobCount">0</span></div>
-<p class="progress-note">All currently open engineering jobs are shown here. Select a job to open its job card.</p>
+<p class="progress-note" id="engineerJobScope">Your allocated engineering jobs are shown here. Select a job to open its job card.</p>
 <div id="engineerLiveJobs"></div></div></div>
+<div class="screen" id="screen-engineer-admin-job"><button class="back-link" onclick="backToEngineerJobs()">← Engineer Menu</button><div class="card"><div class="section-title">Job overview — read only</div><div id="engineerAdminJobDetails"></div><button class="btn btn-primary btn-block" id="engineerAdminJobRequest" style="margin-top:16px">Request Non-Stock Part</button><p class="progress-note">Viewing this job does not change its engineer, status or timer.</p></div></div>
 <div class="screen" id="screen-adhoc-form">
 <button class="back-link" onclick="showScreen('engineer-hub')">← Engineer Menu</button>
 <div id="adhocTimerPanel" class="timer-panel" style="display:none">
@@ -1872,8 +1873,15 @@ function renderLiveJobState(){
 }
 function engineerIsLead(j){return !!(currentEngineer&&j&&j.engineerId===currentEngineer.id);}
 function engineerIsSupport(j){return !!(currentEngineer&&j&&Array.isArray(j.supportEngineerIds)&&j.supportEngineerIds.includes(currentEngineer.id));}
+// Keep administrator visibility separate from lead/support work permissions.
+function engineerHasAllJobAccess(){
+  if(!currentEngineer||currentEngineer.active===false)return false;
+  const admins=engineers.filter(e=>e.active!==false&&String(e.name||'').trim().replace(/\s+/g,' ').toLowerCase()==='james burton');
+  return admins.length===1&&admins[0].id===currentEngineer.id;
+}
 function engineerCanSeeJob(j){
-  if(!currentEngineer)return false;
+  if(!currentEngineer||!j)return false;
+  if(engineerHasAllJobAccess())return !['completed','cancelled'].includes(j.status);
   if(j.status==='active'||j.status==='paused')return engineerIsLead(j)||engineerIsSupport(j);
   if(j.status==='assigned'||j.status==='planned')return engineerIsLead(j)||engineerIsSupport(j);
   return false;
@@ -1881,10 +1889,11 @@ function engineerCanSeeJob(j){
 function renderEngineerLiveJobs(){
   const w=document.getElementById('engineerLiveJobs');if(!w)return;
   const visible=liveJobs.filter(engineerCanSeeJob);
+  const scope=document.getElementById('engineerJobScope');if(scope)scope.textContent=engineerHasAllJobAccess()?'Administrator view — all open jobs, including other engineers and unassigned jobs.':'Your allocated engineering jobs are shown here. Select a job to open its job card.';
   const count=document.getElementById('liveJobCount');if(count)count.textContent=visible.length;
   if(!visible.length){w.innerHTML='<div class="empty-state">No jobs available.</div>';return;}
   const sorted=[...visible].sort((a,b)=>(a.status==='active'?0:1)-(b.status==='active'?0:1)||(tsToMs(a.startedAt)-tsToMs(b.startedAt)));
-  w.innerHTML=sorted.map(j=>'<div class="live-job '+(j.status==='paused'?'paused':'')+'" onclick="openLiveJobByType(\''+j.id+'\')"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="mname">'+(j.jobType==='service'?'🔧 Service — ':'🧰 Ad-Hoc — ')+escapeHtml(j.machineName||'Machine')+(j.jobCategory?' — '+escapeHtml(j.jobCategory):'')+'</div><div class="mmeta">'+escapeHtml(j.engineerName||'Engineer')+(engineerIsSupport(j)?' · SUPPORT':' · LEAD')+' · '+(j.status==='paused'?'PAUSED':j.status==='assigned'?'ASSIGNED':j.status==='planned'?'PLANNED '+escapeHtml(j.plannedDate||j.date||''):'IN PROGRESS')+' · '+escapeHtml(j.jobId||'')+'</div></div><div class="live-job-time" data-live-job-time="'+j.id+'">'+formatDuration(liveElapsedMs(j))+'</div></div></div>').join('');
+  w.innerHTML=sorted.map(j=>'<div class="live-job '+(j.status==='paused'?'paused':'')+'" onclick="openLiveJobByType(\''+j.id+'\')"><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="mname">'+(j.jobType==='service'?'🔧 Service — ':'🧰 Ad-Hoc — ')+escapeHtml(j.machineName||'Machine')+(j.jobCategory?' — '+escapeHtml(j.jobCategory):'')+'</div><div class="mmeta">'+escapeHtml(j.engineerName||'Engineer')+(engineerIsLead(j)?' · LEAD':engineerIsSupport(j)?' · SUPPORT':' · ADMIN VIEW')+' · '+(j.status==='paused'?'PAUSED':j.status==='assigned'?'ASSIGNED':j.status==='planned'?'PLANNED '+escapeHtml(j.plannedDate||j.date||''):'IN PROGRESS')+' · '+escapeHtml(j.jobId||'')+'</div></div><div class="live-job-time" data-live-job-time="'+j.id+'">'+formatDuration(liveElapsedMs(j))+'</div></div></div>').join('');
   updateHubJobTimers();
 }
 function updateHubJobTimers(){document.querySelectorAll('[data-live-job-time]').forEach(el=>{const j=liveJobs.find(x=>x.id===el.dataset.liveJobTime);if(j)el.textContent=formatDuration(liveElapsedMs(j));});}
@@ -2021,8 +2030,18 @@ function renderServiceProgressHistory(){
   const w=document.getElementById('serviceProgressHistory');if(!w)return;const notes=Array.isArray(currentServiceLiveJob&&currentServiceLiveJob.progressNotes)?currentServiceLiveJob.progressNotes:[];
   w.innerHTML=notes.length?notes.map(n=>'<div class="history-item"><div>'+escapeHtml(n.text||'')+'</div><div class="mmeta">'+escapeHtml(n.by||'')+' · '+(n.at?new Date(n.at).toLocaleString('en-GB'):'')+(n.event==='paused'?' · Service paused':'')+'</div></div>').join(''):'<p class="progress-note">No service progress notes yet.</p>';
 }
+function openEngineerAdminJob(j){
+  if(!engineerHasAllJobAccess()||!engineerCanSeeJob(j))return;
+  const details=document.getElementById('engineerAdminJobDetails');
+  const notes=Array.isArray(j.progressNotes)?j.progressNotes:[];
+  const fields=[['Job',j.jobId||j.id],['Asset',j.machineName||j.externalMachineId||j.machineId||'Not recorded'],['Engineer',j.engineerName||'Unassigned'],['Status',j.status],['Description',j.jobDescription||j.jobCategory],['Location',j.externalLocation],['Manager note',j.managerLatestNote]];
+  details.innerHTML=fields.filter(row=>row[1]).map(([label,value])=>'<p style="white-space:pre-wrap"><b>'+cpEsc(label)+':</b> '+cpEsc(value)+'</p>').join('')+'<h3>Progress notes</h3>'+(notes.map(n=>'<p style="white-space:pre-wrap">'+cpEsc(n.by||'')+' '+cpEsc(n.at||'')+' — '+cpEsc(n.text||'')+'</p>').join('')||'<p>No progress notes yet.</p>');
+  const button=document.getElementById('engineerAdminJobRequest');button.disabled=!cpCanRequestForJob(j);button.onclick=()=>cpOpenRequest(j.id);
+  showScreen('engineer-admin-job');
+}
 async function openLiveJobByType(id){
   const j=liveJobs.find(x=>x.id===id);if(!j)return toast('Live job no longer available');
+  if(engineerHasAllJobAccess()&&!engineerIsLead(j)&&(!engineerIsSupport(j)||['assigned','planned'].includes(j.status)))return openEngineerAdminJob(j);
   if((j.status==='active'||j.status==='paused')&&!engineerIsLead(j)&&!engineerIsSupport(j))return toast('This started job is locked to '+(j.engineerName||'its assigned engineer'));
   if((j.status==='assigned'||j.status==='planned')&&!(await claimAssignedJob(j)))return;
   if(j.jobType==='service'){
@@ -2124,7 +2143,7 @@ function cpOpenRequest(jobId){
   const jobs=cpRequestChoices();
   if(jobId&&!jobs.some(j=>j.id===jobId))return toast('This job is no longer allocated to you');
   const sel=document.getElementById('cpReqJob');
-  sel.innerHTML='<option value="">Select allocated/open job...</option>'+jobs.map(j=>'<option value="'+cpEsc(j.id)+'">'+cpEsc(j.jobId||j.id)+' — '+cpEsc(j.machineName||j.machineId)+' — '+cpEsc(j.jobDescription||j.jobType||'Repair')+'</option>').join('');
+  sel.innerHTML='<option value="">Select open job...</option>'+jobs.map(j=>'<option value="'+cpEsc(j.id)+'">'+cpEsc(j.jobId||j.id)+' — '+cpEsc(j.machineName||j.machineId)+' — '+cpEsc(j.jobDescription||j.jobType||'Repair')+'</option>').join('');
   sel.value=jobId||'';sel.disabled=!!jobId;
   ['cpReqName','cpReqNumber','cpReqNotes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('cpReqQty').value='1';document.getElementById('cpReqPriority').value='normal';document.getElementById('cpReqNonStock').checked=false;
@@ -2151,7 +2170,7 @@ async function cpSubmitRequest(){
  if(!document.getElementById('cpReqNonStock').checked)return toast(j.accountType==='stock_replenishment'?'Confirm replenishment is required':'Confirm the item is not in stock');
  const btn=document.querySelector('#cpPartsModal .btn-block');btn.disabled=true;
  try{
-  await db.collection('partRequests').add({jobDocId:j.id,jobId:j.jobId||j.id,requestType:j.purchasingOnly?j.accountType:'job_part',costAccount:j.purchasingOnly?j.accountType:'machine_job',machineId:j.machineId,machineName:j.machineName||'',serialNumber:j.serialNumber||'',branch:j.branch||'',jobDescription:j.jobDescription||j.jobType||'',engineerId:currentEngineer.id,engineerName:currentEngineer.name,partName:name,partNumber,quantity:qty,priority:document.getElementById('cpReqPriority').value,notes:document.getElementById('cpReqNotes').value.trim(),stockChecked:true,status:'requested',supplierId:'',supplierName:'',unitCost:null,deliveryCost:0,totalCost:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection('partRequests').add({jobDocId:j.id,jobId:j.jobId||j.id,requestType:j.purchasingOnly?j.accountType:'job_part',costAccount:j.purchasingOnly?j.accountType:'machine_job',machineId:j.machineId||'',machineName:j.machineName||j.externalMachineId||'',serialNumber:j.serialNumber||'',branch:j.branch||'',jobDescription:j.jobDescription||j.jobType||'',engineerId:currentEngineer.id,engineerName:currentEngineer.name,partName:name,partNumber,quantity:qty,priority:document.getElementById('cpReqPriority').value,notes:document.getElementById('cpReqNotes').value.trim(),stockChecked:true,status:'requested',supplierId:'',supplierName:'',unitCost:null,deliveryCost:0,totalCost:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   cpCloseRequest();toast('Part request sent to Parts Request Hub');
  }catch(e){toast('Could not save parts request: '+e.message)}finally{btn.disabled=false;}
 }
@@ -2252,8 +2271,8 @@ async function cpEditServiceKit(){
  try{await db.collection('machines').doc(m.id).update({serviceKit:{name:name.trim(),partNumber:partNumber.trim(),cost:Math.round(cost*100)/100,supplierId:p?.id||k.supplierId||'',supplierName:p?.name||k.supplierName||''}});toast('Service kit saved');}catch(e){toast(e.message)}
 }
 function cpRequestChoices(){return [...cpAvailableJobs(),...(currentEngineer?[{id:'consumables-tools',jobId:'CONSUMABLES & TOOLS',machineId:'',machineName:'Consumables & Tools',jobDescription:'Workshop purchasing only',purchasingOnly:true,accountType:'consumables_tools'},{id:'stock-replenishment',jobId:'STOCK-001',machineId:'',machineName:'Stock Replenishment',jobDescription:'Order parts for workshop stock',purchasingOnly:true,accountType:'stock_replenishment'}]:[])];}
-function cpAvailableJobs(){const byId=new Map();for(const j of [currentLiveJob,currentServiceLiveJob,...liveJobs])if(j?.id)byId.set(j.id,j);return [...byId.values()].filter(cpCanRequestForJob);}
-function cpCanRequestForJob(j){return !!(j&&j.machineId&&currentEngineer&&['active','paused','assigned','planned'].includes(j.status)&&(engineerIsLead(j)||engineerIsSupport(j)));}
+function cpAvailableJobs(){const byId=new Map();for(const j of liveJobs)if(j?.id)byId.set(j.id,j);return [...byId.values()].filter(cpCanRequestForJob);}
+function cpCanRequestForJob(j){return !!(j&&currentEngineer&&(engineerHasAllJobAccess()? !['completed','cancelled'].includes(j.status):j.machineId&&['active','paused','assigned','planned'].includes(j.status)&&(engineerIsLead(j)||engineerIsSupport(j))));}
 function cpOpenCurrentJobParts(kind){const j=kind==='service'?currentServiceLiveJob:currentLiveJob;if(!cpCanRequestForJob(j))return toast('Open an allocated job first');cpOpenRequest(j.id);}
 function cpRenderJobParts(){
  for(const [id,j] of [['cpAdhocJobParts',currentLiveJob],['cpServiceJobParts',currentServiceLiveJob]]){
