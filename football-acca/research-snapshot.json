@@ -1,20 +1,20 @@
 {
-  "asOf": "2026-11-30",
-  "sourceBuild": "2026-11-30T09:13:37Z",
+  "asOf": "2026-12-02",
+  "sourceBuild": "2026-12-01T19:26:21Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
     "status": "historical 1X2 statistics ready",
     "source": "football-data.co.uk",
-    "asOf": "2026-11-30",
+    "asOf": "2026-12-02",
     "sampleWithOdds": 6835
   },
   "leagues": {
     "ENG_1_premier-league": {
       "source": "open-matchday 2026/27",
       "results": 120,
-      "shot_matches": 110,
-      "shot_coverage_pct": 91.7,
+      "shot_matches": 120,
+      "shot_coverage_pct": 100.0,
       "home_win_rate": 0.4302,
       "away_win_rate": 0.3083,
       "draw_rate": 0.275,
