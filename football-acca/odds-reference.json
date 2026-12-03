@@ -1,89 +1,9 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
   "matches": [
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Chelsea",
-      "away": "Crystal Palace",
-      "homeP": 0.6011,
-      "drawP": 0.2152,
-      "awayP": 0.1838,
-      "overround": 0.0733
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Hull",
-      "away": "Nott'm Forest",
-      "homeP": 0.2463,
-      "drawP": 0.2689,
-      "awayP": 0.4849,
-      "overround": 0.0686
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Liverpool",
-      "away": "Sunderland",
-      "homeP": 0.7265,
-      "drawP": 0.1714,
-      "awayP": 0.1021,
-      "overround": 0.0588
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Man City",
-      "away": "Leeds",
-      "homeP": 0.5757,
-      "drawP": 0.2267,
-      "awayP": 0.1976,
-      "overround": 0.0656
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Aston Villa",
-      "away": "Everton",
-      "homeP": 0.481,
-      "drawP": 0.2577,
-      "awayP": 0.2613,
-      "overround": 0.0661
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Bournemouth",
-      "away": "Brighton",
-      "homeP": 0.4383,
-      "drawP": 0.2644,
-      "awayP": 0.2973,
-      "overround": 0.0712
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Brentford",
-      "away": "Arsenal",
-      "homeP": 0.249,
-      "drawP": 0.2608,
-      "awayP": 0.4902,
-      "overround": 0.0681
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-02",
-      "home": "Newcastle",
-      "away": "Man United",
-      "homeP": 0.4148,
-      "drawP": 0.2467,
-      "awayP": 0.3385,
-      "overround": 0.0666
-    },
     {
       "league": "ENG_1_premier-league",
       "date": "2026-12-03",
@@ -95,5 +15,5 @@
       "overround": 0.0709
     }
   ],
-  "total": 9
+  "total": 1
 }

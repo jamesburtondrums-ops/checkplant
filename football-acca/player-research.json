@@ -1,14 +1,32 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
+    "ENG_1_premier-league": {
+      "tottenham hotspur": {
+        "team": "Tottenham Hotspur",
+        "player": "James Maddison",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "194450"
+      },
+      "fulham": {
+        "team": "Fulham",
+        "player": "Rodrigo Muniz",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "301525"
+      }
+    },
     "ENG_2_championship": {
       "sheffield united": {
         "team": "Sheffield United",
         "player": "Sydie Peck",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-02",
+        "asOf": "2026-12-03",
         "athleteId": "354729"
       },
       "west ham united": {
@@ -16,8 +34,60 @@
         "player": "Jarrod Bowen",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-02",
+        "asOf": "2026-12-03",
         "athleteId": "201089"
+      }
+    },
+    "ENG_3_league-one": {
+      "peterborough united": {
+        "team": "Peterborough United",
+        "player": "Harry Leonard",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "345631"
+      },
+      "oxford united": {
+        "team": "Oxford United",
+        "player": "Mark Harris",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "68601"
+      }
+    },
+    "ENG_4_league-two": {
+      "tranmere rovers": {
+        "team": "Tranmere Rovers",
+        "player": "Dylan Jones",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "179945"
+      },
+      "salford city": {
+        "team": "Salford City",
+        "player": "Macaulay Langstaff",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "252773"
+      },
+      "walsall": {
+        "team": "Walsall",
+        "player": "Aaron Pressley",
+        "goals": 10,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "294316"
+      },
+      "crawley town": {
+        "team": "Crawley Town",
+        "player": "Dylan Morgan",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-03",
+        "athleteId": "352878"
       }
     }
   }
