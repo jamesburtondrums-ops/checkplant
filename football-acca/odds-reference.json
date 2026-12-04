@@ -1,19 +1,8 @@
 {
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-04",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
-  "matches": [
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-03",
-      "home": "Tottenham",
-      "away": "Fulham",
-      "homeP": 0.5461,
-      "drawP": 0.2464,
-      "awayP": 0.2075,
-      "overround": 0.0709
-    }
-  ],
-  "total": 1
+  "matches": [],
+  "total": 0
 }

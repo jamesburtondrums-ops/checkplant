@@ -1,23 +1,119 @@
 {
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-04",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
     "ENG_1_premier-league": {
-      "tottenham hotspur": {
-        "team": "Tottenham Hotspur",
-        "player": "James Maddison",
-        "goals": 3,
+      "chelsea": {
+        "team": "Chelsea",
+        "player": "Morgan Rogers",
+        "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
-        "athleteId": "194450"
+        "asOf": "2026-12-04",
+        "athleteId": "265653"
       },
-      "fulham": {
-        "team": "Fulham",
-        "player": "Rodrigo Muniz",
+      "liverpool": {
+        "team": "Liverpool",
+        "player": "Alexander Isak",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "235662"
+      },
+      "bournemouth": {
+        "team": "AFC Bournemouth",
+        "player": "Evanilson",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "102368"
+      },
+      "hull city": {
+        "team": "Hull City",
+        "player": "Oliver McBurnie",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "193010"
+      },
+      "aston villa": {
+        "team": "Aston Villa",
+        "player": "Nicolas Jackson",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "308524"
+      },
+      "crystal palace": {
+        "team": "Crystal Palace",
+        "player": "Jørgen Strand Larsen",
         "goals": 3,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
-        "athleteId": "301525"
+        "asOf": "2026-12-04",
+        "athleteId": "252747"
+      },
+      "leeds united": {
+        "team": "Leeds United",
+        "player": "Dominic Calvert-Lewin",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "197717"
+      },
+      "ipswich town": {
+        "team": "Ipswich Town",
+        "player": "Leif Davis",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "283086"
+      },
+      "manchester united": {
+        "team": "Manchester United",
+        "player": "Bryan Mbeumo",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "271170"
+      },
+      "coventry city": {
+        "team": "Coventry City",
+        "player": "Jack Rudoni",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "286967"
+      },
+      "nottingham forest": {
+        "team": "Nottingham Forest",
+        "player": "Morgan Gibbs-White",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "243396"
+      },
+      "brighton and hove albion": {
+        "team": "Brighton & Hove Albion",
+        "player": "Pascal Gross",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "132659"
+      },
+      "brentford": {
+        "team": "Brentford",
+        "player": "Keane Lewis-Potter",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "284490"
+      },
+      "manchester city": {
+        "team": "Manchester City",
+        "player": "Erling Haaland",
+        "goals": 11,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-04",
+        "athleteId": "253989"
       }
     },
     "ENG_2_championship": {
@@ -26,7 +122,7 @@
         "player": "Sydie Peck",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "354729"
       },
       "west ham united": {
@@ -34,7 +130,7 @@
         "player": "Jarrod Bowen",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "201089"
       }
     },
@@ -44,7 +140,7 @@
         "player": "Harry Leonard",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "345631"
       },
       "oxford united": {
@@ -52,7 +148,7 @@
         "player": "Mark Harris",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "68601"
       }
     },
@@ -62,7 +158,7 @@
         "player": "Dylan Jones",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "179945"
       },
       "salford city": {
@@ -70,7 +166,7 @@
         "player": "Macaulay Langstaff",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "252773"
       },
       "walsall": {
@@ -78,7 +174,7 @@
         "player": "Aaron Pressley",
         "goals": 10,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "294316"
       },
       "crawley town": {
@@ -86,7 +182,7 @@
         "player": "Dylan Morgan",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-03",
+        "asOf": "2026-12-04",
         "athleteId": "352878"
       }
     }
