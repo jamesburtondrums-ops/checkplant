@@ -116,24 +116,6 @@
         "athleteId": "253989"
       }
     },
-    "ENG_2_championship": {
-      "sheffield united": {
-        "team": "Sheffield United",
-        "player": "Sydie Peck",
-        "goals": 6,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-04",
-        "athleteId": "354729"
-      },
-      "west ham united": {
-        "team": "West Ham United",
-        "player": "Jarrod Bowen",
-        "goals": 7,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-04",
-        "athleteId": "201089"
-      }
-    },
     "ENG_3_league-one": {
       "peterborough united": {
         "team": "Peterborough United",

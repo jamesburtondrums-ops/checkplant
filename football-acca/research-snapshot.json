@@ -7,7 +7,7 @@
     "status": "historical 1X2 statistics ready",
     "source": "football-data.co.uk",
     "asOf": "2026-12-04",
-    "sampleWithOdds": 6867
+    "sampleWithOdds": 6868
   },
   "leagues": {
     "ENG_1_premier-league": {
@@ -15,16 +15,16 @@
       "results": 130,
       "shot_matches": 129,
       "shot_coverage_pct": 99.2,
-      "home_win_rate": 0.4318,
+      "home_win_rate": 0.4315,
       "away_win_rate": 0.2846,
       "draw_rate": 0.2846,
-      "btts_rate": 0.5753,
+      "btts_rate": 0.5756,
       "goals_per_game": 2.75,
       "goals_home_per_game": 1.56,
       "goals_away_per_game": 1.19,
       "latest": "2026-12-03",
-      "market_matches": 1269,
-      "odds_matches": 1269,
+      "market_matches": 1270,
+      "odds_matches": 1270,
       "average_overround": 0.0476,
       "home_win_calibration_buckets": [
         {
@@ -59,9 +59,9 @@
         },
         {
           "range": "50-60%",
-          "n": 208,
-          "expected": 0.5496,
-          "actual": 0.5577
+          "n": 209,
+          "expected": 0.5494,
+          "actual": 0.555
         },
         {
           "range": "60-70%",
