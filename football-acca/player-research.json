@@ -1,55 +1,23 @@
 {
-  "asOf": "2026-12-05",
+  "asOf": "2026-12-06",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
     "ENG_1_premier-league": {
-      "manchester united": {
-        "team": "Manchester United",
-        "player": "Bryan Mbeumo",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-05",
-        "athleteId": "271170"
-      },
-      "coventry city": {
-        "team": "Coventry City",
-        "player": "Jack Rudoni",
+      "tottenham hotspur": {
+        "team": "Tottenham Hotspur",
+        "player": "James Maddison",
         "goals": 3,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-05",
-        "athleteId": "286967"
+        "asOf": "2026-12-06",
+        "athleteId": "194450"
       },
-      "nottingham forest": {
-        "team": "Nottingham Forest",
-        "player": "Morgan Gibbs-White",
-        "goals": 3,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-05",
-        "athleteId": "243396"
-      },
-      "brighton and hove albion": {
-        "team": "Brighton & Hove Albion",
-        "player": "Pascal Gross",
+      "arsenal": {
+        "team": "Arsenal",
+        "player": "Kai Havertz",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-05",
-        "athleteId": "132659"
-      },
-      "brentford": {
-        "team": "Brentford",
-        "player": "Keane Lewis-Potter",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-05",
-        "athleteId": "284490"
-      },
-      "manchester city": {
-        "team": "Manchester City",
-        "player": "Erling Haaland",
-        "goals": 11,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-05",
-        "athleteId": "253989"
+        "asOf": "2026-12-06",
+        "athleteId": "231182"
       }
     }
   }
