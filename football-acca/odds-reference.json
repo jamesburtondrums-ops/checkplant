@@ -1,79 +1,9 @@
 {
-  "asOf": "2026-12-05",
+  "asOf": "2026-12-06",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
   "matches": [
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Chelsea",
-      "away": "Liverpool",
-      "homeP": 0.2885,
-      "drawP": 0.2482,
-      "awayP": 0.4633,
-      "overround": 0.0632
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Aston Villa",
-      "away": "Crystal Palace",
-      "homeP": 0.564,
-      "drawP": 0.2303,
-      "awayP": 0.2057,
-      "overround": 0.0616
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Bournemouth",
-      "away": "Hull",
-      "homeP": 0.6802,
-      "drawP": 0.1908,
-      "awayP": 0.1289,
-      "overround": 0.0653
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Leeds",
-      "away": "Ipswich",
-      "homeP": 0.6532,
-      "drawP": 0.2036,
-      "awayP": 0.1432,
-      "overround": 0.0631
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Man United",
-      "away": "Coventry",
-      "homeP": 0.62,
-      "drawP": 0.208,
-      "awayP": 0.172,
-      "overround": 0.0611
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Nott'm Forest",
-      "away": "Brighton",
-      "homeP": 0.3286,
-      "drawP": 0.2781,
-      "awayP": 0.3933,
-      "overround": 0.0639
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-05",
-      "home": "Brentford",
-      "away": "Man City",
-      "homeP": 0.2867,
-      "drawP": 0.243,
-      "awayP": 0.4702,
-      "overround": 0.0633
-    },
     {
       "league": "ENG_1_premier-league",
       "date": "2026-12-06",
@@ -106,106 +36,6 @@
     },
     {
       "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Bolton",
-      "away": "Blackburn",
-      "homeP": 0.4061,
-      "drawP": 0.2635,
-      "awayP": 0.3303,
-      "overround": 0.0659
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Bristol City",
-      "away": "Swansea",
-      "homeP": 0.3564,
-      "drawP": 0.2774,
-      "awayP": 0.3662,
-      "overround": 0.0667
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Middlesbrough",
-      "away": "Derby",
-      "homeP": 0.7586,
-      "drawP": 0.1505,
-      "awayP": 0.0909,
-      "overround": 0.0717
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Watford",
-      "away": "Millwall",
-      "homeP": 0.3238,
-      "drawP": 0.2728,
-      "awayP": 0.4034,
-      "overround": 0.0686
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Cardiff",
-      "away": "Lincoln",
-      "homeP": 0.5446,
-      "drawP": 0.2252,
-      "awayP": 0.2302,
-      "overround": 0.0675
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Charlton",
-      "away": "Birmingham",
-      "homeP": 0.2418,
-      "drawP": 0.2658,
-      "awayP": 0.4924,
-      "overround": 0.0688
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Norwich",
-      "away": "Wrexham",
-      "homeP": 0.5312,
-      "drawP": 0.2493,
-      "awayP": 0.2195,
-      "overround": 0.0696
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Portsmouth",
-      "away": "West Brom",
-      "homeP": 0.2989,
-      "drawP": 0.287,
-      "awayP": 0.414,
-      "overround": 0.0687
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Stoke",
-      "away": "QPR",
-      "homeP": 0.3737,
-      "drawP": 0.3074,
-      "awayP": 0.3189,
-      "overround": 0.0702
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-05",
-      "home": "Wolves",
-      "away": "Southampton",
-      "homeP": 0.5169,
-      "drawP": 0.2475,
-      "awayP": 0.2356,
-      "overround": 0.0689
-    },
-    {
-      "league": "ENG_2_championship",
       "date": "2026-12-06",
       "home": "Burnley",
       "away": "Preston",
@@ -213,37 +43,7 @@
       "drawP": 0.2353,
       "awayP": 0.2053,
       "overround": 0.0705
-    },
-    {
-      "league": "ENG_3_league-one",
-      "date": "2026-12-05",
-      "home": "Peterboro",
-      "away": "Oxford",
-      "homeP": 0.3381,
-      "drawP": 0.2576,
-      "awayP": 0.4043,
-      "overround": 0.0754
-    },
-    {
-      "league": "ENG_4_league-two",
-      "date": "2026-12-05",
-      "home": "Tranmere",
-      "away": "Salford",
-      "homeP": 0.3092,
-      "drawP": 0.2687,
-      "awayP": 0.4221,
-      "overround": 0.0818
-    },
-    {
-      "league": "ENG_4_league-two",
-      "date": "2026-12-05",
-      "home": "Walsall",
-      "away": "Crawley Town",
-      "homeP": 0.596,
-      "drawP": 0.2189,
-      "awayP": 0.1851,
-      "overround": 0.0825
     }
   ],
-  "total": 24
+  "total": 4
 }
