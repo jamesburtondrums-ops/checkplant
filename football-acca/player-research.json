@@ -1,23 +1,153 @@
 {
-  "asOf": "2026-12-06",
+  "asOf": "2026-12-07",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
-    "ENG_1_premier-league": {
-      "tottenham hotspur": {
-        "team": "Tottenham Hotspur",
-        "player": "James Maddison",
-        "goals": 3,
+    "ENG_2_championship": {
+      "blackburn rovers": {
+        "team": "Blackburn Rovers",
+        "player": "Andri Gudjohnsen",
+        "goals": 11,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-06",
-        "athleteId": "194450"
+        "asOf": "2026-12-07",
+        "athleteId": "326075"
       },
-      "arsenal": {
-        "team": "Arsenal",
-        "player": "Kai Havertz",
+      "norwich city": {
+        "team": "Norwich City",
+        "player": "Mathias Kvistgaarden",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "304073"
+      },
+      "millwall": {
+        "team": "Millwall",
+        "player": "Lyndon Dykes",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-06",
-        "athleteId": "231182"
+        "asOf": "2026-12-07",
+        "athleteId": "207538"
+      },
+      "sheffield united": {
+        "team": "Sheffield United",
+        "player": "Patrick Bamford",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "167114"
+      },
+      "queens park rangers": {
+        "team": "Queens Park Rangers",
+        "player": "Richard Kone",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "378784"
+      },
+      "wolverhampton wanderers": {
+        "team": "Wolverhampton Wanderers",
+        "player": "Adam Armstrong",
+        "goals": 8,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "194116"
+      },
+      "swansea city": {
+        "team": "Swansea City",
+        "player": "Zan Vipotnik",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "322158"
+      },
+      "bolton wanderers": {
+        "team": "Bolton Wanderers",
+        "player": "Sam Dalby",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "243385"
+      },
+      "west bromwich albion": {
+        "team": "West Bromwich Albion",
+        "player": "Isaac Price",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "317857"
+      },
+      "cardiff city": {
+        "team": "Cardiff City",
+        "player": "Jack Moylan",
+        "goals": 12,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "378638"
+      },
+      "wrexham": {
+        "team": "Wrexham",
+        "player": "Kieffer Moore",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "189605"
+      },
+      "charlton athletic": {
+        "team": "Charlton Athletic",
+        "player": "Tyreece Campbell",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "336361"
+      },
+      "birmingham city": {
+        "team": "Birmingham City",
+        "player": "August Priske",
+        "goals": 8,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "330460"
+      },
+      "watford": {
+        "team": "Watford",
+        "player": "Amin Nabizada",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "380187"
+      },
+      "west ham united": {
+        "team": "West Ham United",
+        "player": "Jarrod Bowen",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "201089"
+      },
+      "middlesbrough": {
+        "team": "Middlesbrough",
+        "player": "Will Lankshear",
+        "goals": 15,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "349181"
+      }
+    },
+    "ENG_3_league-one": {
+      "leicester city": {
+        "team": "Leicester City",
+        "player": "Emil Riis Jakobsen",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "243406"
+      },
+      "sheffield wednesday": {
+        "team": "Sheffield Wednesday",
+        "player": "Jamal Lowe",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-07",
+        "athleteId": "178089"
       }
     }
   }
