@@ -1,49 +1,8 @@
 {
-  "asOf": "2026-12-06",
+  "asOf": "2026-12-07",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
-  "matches": [
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-06",
-      "home": "Everton",
-      "away": "Fulham",
-      "homeP": 0.406,
-      "drawP": 0.2834,
-      "awayP": 0.3106,
-      "overround": 0.0661
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-06",
-      "home": "Newcastle",
-      "away": "Sunderland",
-      "homeP": 0.5333,
-      "drawP": 0.251,
-      "awayP": 0.2158,
-      "overround": 0.0654
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-06",
-      "home": "Tottenham",
-      "away": "Arsenal",
-      "homeP": 0.245,
-      "drawP": 0.2712,
-      "awayP": 0.4837,
-      "overround": 0.0656
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-06",
-      "home": "Burnley",
-      "away": "Preston",
-      "homeP": 0.5594,
-      "drawP": 0.2353,
-      "awayP": 0.2053,
-      "overround": 0.0705
-    }
-  ],
-  "total": 4
+  "matches": [],
+  "total": 0
 }
