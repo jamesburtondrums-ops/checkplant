@@ -1,31 +1,31 @@
 {
-  "asOf": "2026-12-07",
-  "sourceBuild": "2026-12-07T07:11:58Z",
+  "asOf": "2026-12-08",
+  "sourceBuild": "2026-12-08T10:30:47Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
     "status": "historical 1X2 statistics ready",
     "source": "football-data.co.uk",
-    "asOf": "2026-12-07",
-    "sampleWithOdds": 6868
+    "asOf": "2026-12-08",
+    "sampleWithOdds": 6893
   },
   "leagues": {
     "ENG_1_premier-league": {
       "source": "open-matchday 2026/27",
       "results": 140,
-      "shot_matches": 130,
-      "shot_coverage_pct": 92.9,
-      "home_win_rate": 0.4315,
+      "shot_matches": 140,
+      "shot_coverage_pct": 100.0,
+      "home_win_rate": 0.4305,
       "away_win_rate": 0.2786,
       "draw_rate": 0.3,
-      "btts_rate": 0.5756,
+      "btts_rate": 0.5758,
       "goals_per_game": 2.75,
       "goals_home_per_game": 1.56,
       "goals_away_per_game": 1.19,
       "latest": "2026-12-06",
-      "market_matches": 1270,
-      "odds_matches": 1270,
-      "average_overround": 0.0476,
+      "market_matches": 1280,
+      "odds_matches": 1280,
+      "average_overround": 0.0477,
       "home_win_calibration_buckets": [
         {
           "range": "0-10%",
@@ -41,39 +41,39 @@
         },
         {
           "range": "20-30%",
-          "n": 187,
-          "expected": 0.2545,
-          "actual": 0.2246
+          "n": 190,
+          "expected": 0.2547,
+          "actual": 0.2263
         },
         {
           "range": "30-40%",
-          "n": 238,
-          "expected": 0.3494,
-          "actual": 0.3571
+          "n": 239,
+          "expected": 0.3492,
+          "actual": 0.3556
         },
         {
           "range": "40-50%",
-          "n": 225,
-          "expected": 0.4479,
-          "actual": 0.4444
+          "n": 226,
+          "expected": 0.4478,
+          "actual": 0.4425
         },
         {
           "range": "50-60%",
-          "n": 209,
-          "expected": 0.5494,
-          "actual": 0.555
+          "n": 211,
+          "expected": 0.5496,
+          "actual": 0.5545
         },
         {
           "range": "60-70%",
-          "n": 141,
-          "expected": 0.6507,
-          "actual": 0.6241
+          "n": 143,
+          "expected": 0.6505,
+          "actual": 0.6224
         },
         {
           "range": "70-80%",
-          "n": 96,
-          "expected": 0.7486,
-          "actual": 0.7188
+          "n": 97,
+          "expected": 0.7481,
+          "actual": 0.7113
         },
         {
           "range": "80-90%",
@@ -87,18 +87,18 @@
     "ENG_2_championship": {
       "source": "open-matchday 2026/27",
       "results": 228,
-      "shot_matches": 216,
-      "shot_coverage_pct": 94.7,
-      "home_win_rate": 0.4402,
+      "shot_matches": 228,
+      "shot_coverage_pct": 100.0,
+      "home_win_rate": 0.44,
       "away_win_rate": 0.2939,
       "draw_rate": 0.2675,
-      "btts_rate": 0.5379,
+      "btts_rate": 0.5398,
       "goals_per_game": 2.85,
       "goals_home_per_game": 1.61,
       "goals_away_per_game": 1.24,
       "latest": "2026-12-06",
-      "market_matches": 1872,
-      "odds_matches": 1872,
+      "market_matches": 1884,
+      "odds_matches": 1884,
       "average_overround": 0.0574,
       "home_win_calibration_buckets": [
         {
@@ -109,27 +109,27 @@
         },
         {
           "range": "20-30%",
-          "n": 224,
-          "expected": 0.26,
-          "actual": 0.2455
+          "n": 226,
+          "expected": 0.2601,
+          "actual": 0.2478
         },
         {
           "range": "30-40%",
-          "n": 491,
-          "expected": 0.3543,
-          "actual": 0.3625
+          "n": 495,
+          "expected": 0.3542,
+          "actual": 0.3616
         },
         {
           "range": "40-50%",
-          "n": 542,
+          "n": 543,
           "expected": 0.4474,
-          "actual": 0.4483
+          "actual": 0.4494
         },
         {
           "range": "50-60%",
-          "n": 333,
-          "expected": 0.5466,
-          "actual": 0.5526
+          "n": 337,
+          "expected": 0.5465,
+          "actual": 0.5519
         },
         {
           "range": "60-70%",
@@ -139,9 +139,9 @@
         },
         {
           "range": "70-80%",
-          "n": 59,
+          "n": 60,
           "expected": 0.7398,
-          "actual": 0.7966
+          "actual": 0.7833
         }
       ],
       "note": "Past bookmaker prices, not current prices. Closing odds preferred where available; no identical settlement guarantee."
@@ -149,18 +149,18 @@
     "ENG_3_league-one": {
       "source": "open-matchday 2026/27",
       "results": 204,
-      "shot_matches": 203,
-      "shot_coverage_pct": 99.5,
-      "home_win_rate": 0.4336,
+      "shot_matches": 204,
+      "shot_coverage_pct": 100.0,
+      "home_win_rate": 0.4333,
       "away_win_rate": 0.299,
       "draw_rate": 0.3088,
-      "btts_rate": 0.5239,
+      "btts_rate": 0.5242,
       "goals_per_game": 2.78,
       "goals_home_per_game": 1.5,
       "goals_away_per_game": 1.28,
       "latest": "2026-12-05",
-      "market_matches": 1859,
-      "odds_matches": 1859,
+      "market_matches": 1860,
+      "odds_matches": 1860,
       "average_overround": 0.0687,
       "home_win_calibration_buckets": [
         {
@@ -177,9 +177,9 @@
         },
         {
           "range": "30-40%",
-          "n": 482,
+          "n": 483,
           "expected": 0.3517,
-          "actual": 0.3361
+          "actual": 0.3354
         },
         {
           "range": "40-50%",
@@ -211,18 +211,18 @@
     "ENG_4_league-two": {
       "source": "open-matchday 2026/27",
       "results": 213,
-      "shot_matches": 211,
-      "shot_coverage_pct": 99.1,
-      "home_win_rate": 0.4344,
+      "shot_matches": 213,
+      "shot_coverage_pct": 100.0,
+      "home_win_rate": 0.4345,
       "away_win_rate": 0.216,
       "draw_rate": 0.3146,
-      "btts_rate": 0.5394,
+      "btts_rate": 0.5393,
       "goals_per_game": 2.69,
       "goals_home_per_game": 1.55,
       "goals_away_per_game": 1.14,
       "latest": "2026-12-05",
-      "market_matches": 1867,
-      "odds_matches": 1867,
+      "market_matches": 1869,
+      "odds_matches": 1869,
       "average_overround": 0.0704,
       "home_win_calibration_buckets": [
         {
@@ -239,9 +239,9 @@
         },
         {
           "range": "30-40%",
-          "n": 513,
+          "n": 514,
           "expected": 0.3522,
-          "actual": 0.3567
+          "actual": 0.358
         },
         {
           "range": "40-50%",
@@ -251,9 +251,9 @@
         },
         {
           "range": "50-60%",
-          "n": 343,
-          "expected": 0.5423,
-          "actual": 0.5364
+          "n": 344,
+          "expected": 0.5424,
+          "actual": 0.5349
         },
         {
           "range": "60-70%",
