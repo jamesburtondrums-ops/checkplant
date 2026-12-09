@@ -1,89 +1,9 @@
 {
-  "asOf": "2026-12-08",
+  "asOf": "2026-12-09",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
   "matches": [
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "Blackburn",
-      "away": "Norwich",
-      "homeP": 0.284,
-      "drawP": 0.2589,
-      "awayP": 0.4571,
-      "overround": 0.0671
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "Millwall",
-      "away": "Sheffield United",
-      "homeP": 0.3816,
-      "drawP": 0.2819,
-      "awayP": 0.3365,
-      "overround": 0.0652
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "QPR",
-      "away": "Wolves",
-      "homeP": 0.2935,
-      "drawP": 0.273,
-      "awayP": 0.4335,
-      "overround": 0.068
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "Swansea",
-      "away": "Bolton",
-      "homeP": 0.5881,
-      "drawP": 0.2226,
-      "awayP": 0.1893,
-      "overround": 0.0695
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "West Brom",
-      "away": "Cardiff",
-      "homeP": 0.5865,
-      "drawP": 0.2188,
-      "awayP": 0.1947,
-      "overround": 0.0656
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "Wrexham",
-      "away": "Charlton",
-      "homeP": 0.539,
-      "drawP": 0.2598,
-      "awayP": 0.2012,
-      "overround": 0.0663
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "Birmingham",
-      "away": "Watford",
-      "homeP": 0.6539,
-      "drawP": 0.2046,
-      "awayP": 0.1415,
-      "overround": 0.0694
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-08",
-      "home": "West Ham",
-      "away": "Middlesbrough",
-      "homeP": 0.4193,
-      "drawP": 0.2679,
-      "awayP": 0.3127,
-      "overround": 0.0694
-    },
     {
       "league": "ENG_2_championship",
       "date": "2026-12-09",
@@ -135,5 +55,5 @@
       "overround": 0.0761
     }
   ],
-  "total": 13
+  "total": 5
 }
