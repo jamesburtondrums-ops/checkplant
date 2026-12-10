@@ -1381,7 +1381,7 @@ const signDate=document.getElementById('svcSignDate').value||todayISO();
 const hours=document.getElementById('svcHours').value;
 const sig=sigPads['sigPadService'];
 if(!signName){fail('Enter engineer name');return;}
-if(hours===''){fail('Enter machine hours');return;}
+if(hours===''||!Number.isFinite(Number(hours))||Number(hours)<0){fail('Enter valid machine hours');return;}
 const items=collectItems('serviceItemsList',displayedServiceItems).map((item,idx)=>({...item,defectNote:document.querySelector('#serviceItemsList .service-defect-note[data-idx="'+idx+'"]')?.value.trim()||''}));
 const incomplete=items.filter(i=>i.status==='Not checked');
 if(!items.length){fail('No service checklist is available for this machine');return;}
@@ -1404,7 +1404,7 @@ try{
   const lolerDefectRef=lolerDefectId?db.collection('defects').doc():null;
   await db.runTransaction(async batch=>{
   const [freshJob,freshMachine,existingKit]=await Promise.all([batch.get(jobRef),batch.get(machineRef),batch.get(kitLedgerRef)]);
-  if(!freshJob.exists||freshJob.data().status==='completed'||freshJob.data().status==='cancelled'||existingKit.exists)throw Error('Service already completed or unavailable');
+  if(!freshJob.exists||!['active','paused'].includes(freshJob.data().status)||existingKit.exists)throw Error('Service already completed or unavailable');
   if(freshJob.data().machineId!==machineRef.id||freshJob.data().engineerId!==currentEngineer.id)throw Error('Service allocation changed');
   const kit=freshMachine.data()?.serviceKit;
   if(!kit||!kit.name||typeof kit.cost!=='number'||!Number.isFinite(kit.cost)||kit.cost<0)throw Error('Manager must configure the service kit and saved cost for this machine');
@@ -1413,12 +1413,12 @@ try{
   const common={jobDocId:jobRef.id,jobId:record.recordId,machineId:machineRef.id,machineName:record.machineName,serialNumber:record.serialNumber,branch:record.branch,partName:kit.name,partNumber:kit.partNumber||'',quantity:1,supplierId:kit.supplierId||'',supplierName:kit.supplierName||''};
   record.serviceKitUsed=true;record.serviceKit={name:kit.name,partNumber:kit.partNumber||'',cost,supplierId:common.supplierId,supplierName:common.supplierName};record.partCostTotal=(Number(freshJob.data().partCostTotal)||0)+cost;
   batch.set(kitLedgerRef,{...common,requestId:kitRequestRef.id,type:'service_kit_consumption',unitCost:cost,deliveryCost:0,totalCost:cost,postedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  batch.set(kitRequestRef,{...common,jobDescription:'Replacement service kit — replenish stock',engineerId:currentEngineer.id,engineerName:currentEngineer.name,priority:'normal',notes:'Automatically raised when service kit was consumed. Replacement receipt must not charge this job again.',requestType:'service_kit_replenishment',jobCostAlreadyPosted:true,consumedKitCost:cost,stockChecked:true,stockReplenishment:j.accountType==='stock_replenishment',status:'requested',unitCost:null,deliveryCost:0,totalCost:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(kitRequestRef,{...common,jobDescription:'Replacement service kit — replenish stock',engineerId:currentEngineer.id,engineerName:currentEngineer.name,priority:'normal',notes:'Automatically raised when service kit was consumed. Replacement receipt must not charge this job again.',requestType:'service_kit_replenishment',jobCostAlreadyPosted:true,consumedKitCost:cost,stockChecked:true,stockReplenishment:false,status:'requested',unitCost:null,deliveryCost:0,totalCost:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   const machinePatch={currentHours:hoursNum,lastServiceHours:hoursNum,nextServiceDueHours:nextDue};
   if(lolerSection.status!=='na')machinePatch.loler={applies:true,lastExamDate:lolerCertDate||null,nextDueDate:lolerNextDue||null,examinerName:lolerExaminer||''};
   batch.set(recordRef,record);
   batch.update(db.collection('machines').doc(currentServiceMachine.id),machinePatch);
-  batch.update(jobRef,{status:'completed',completedAt:firebase.firestore.Timestamp.fromMillis(svcCompletedAt),jobDurationMs:svcDurationMs,activeStartedAt:null,serviceKitUsed:true,serviceKit:record.serviceKit,partCostTotal:record.partCostTotal,updatedAt:firebase.firestore.Timestamp.now()});
+  batch.update(jobRef,{status:'completed',completedAt:firebase.firestore.Timestamp.fromMillis(svcCompletedAt),jobDurationMs:svcDurationMs,activeStartedAt:null,hoursReading:hoursNum,finalNotes:record.notes,outcome:'Service completed',serviceKitUsed:true,serviceKit:record.serviceKit,partCostTotal:record.partCostTotal,updatedAt:firebase.firestore.Timestamp.now()});
   if(lolerSection.status==='defect'){
     const defectId=lolerDefectId;
     const defectRef=lolerDefectRef;
@@ -1919,8 +1919,12 @@ async function claimAssignedJob(j){
   if(j.engineerId&&j.engineerId!==currentEngineer.id){toast('Only the lead engineer '+(j.engineerName||'')+' can start this job');return false;}
   if(j.status!=='assigned'&&j.status!=='planned')return true;
   if(!(await pauseOutstandingBeforeStarting(j.jobType==='service'?'this service':'this job')))return false;
-  await db.collection('liveJobs').doc(j.id).update({status:'active',engineerId:currentEngineer.id,engineerName:currentEngineer.name,startedAt:firebase.firestore.Timestamp.now(),activeStartedAt:firebase.firestore.Timestamp.now(),updatedAt:firebase.firestore.Timestamp.now()});
-  return true;
+  try{
+    const ref=db.collection('liveJobs').doc(j.id),engineer=currentEngineer;
+    const patch=await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw Error('Job no longer exists');const fresh=snap.data();if(!['assigned','planned'].includes(fresh.status))throw Error('Job status changed; reopen it from the job list');if(fresh.engineerId&&fresh.engineerId!==engineer.id)throw Error('Job has been reassigned');const now=firebase.firestore.Timestamp.now();const next={status:'active',engineerId:engineer.id,engineerName:engineer.name,startedAt:now,activeStartedAt:now,updatedAt:now};tx.update(ref,next);return next;});
+    Object.assign(j,patch);
+    return true;
+  }catch(err){toast('Could not start job: '+err.message);return false;}
 }
 async function openAdHocJob(){
   if(!currentEngineer)return requestEngineerSignIn();
@@ -2043,11 +2047,12 @@ async function openLiveJobByType(id){
   const j=liveJobs.find(x=>x.id===id);if(!j)return toast('Live job no longer available');
   if(engineerHasAllJobAccess()&&!engineerIsLead(j)&&(!engineerIsSupport(j)||['assigned','planned'].includes(j.status)))return openEngineerAdminJob(j);
   if((j.status==='active'||j.status==='paused')&&!engineerIsLead(j)&&!engineerIsSupport(j))return toast('This started job is locked to '+(j.engineerName||'its assigned engineer'));
-  if((j.status==='assigned'||j.status==='planned')&&!(await claimAssignedJob(j)))return;
+  if(j.jobType==='service'&&!machines.some(m=>m.id===j.machineId))return toast('Machine not found');
+  if(j.jobType==='service'&&(j.status==='assigned'||j.status==='planned')&&!(await claimAssignedJob(j)))return;
   if(j.jobType==='service'){
     if(!currentEngineer)return requestEngineerSignIn();currentServiceMachine=machines.find(m=>m.id===j.machineId)||null;if(!currentServiceMachine)return toast('Machine not found');
     currentServiceLiveJob=j;document.getElementById('serviceMachineSelect').value=j.machineId;onServiceMachineChosen();currentServiceLiveJob=j;
-    document.getElementById('svcHours').value=j.hoursReading!=null?j.hoursReading:(currentServiceMachine.currentHours||'');document.getElementById('svcTechName').value=j.engineerName||currentEngineer.name;document.getElementById('svcSignName').value=j.engineerName||currentEngineer.name;renderServiceLiveState();showScreen('service-form');
+    document.getElementById('svcHours').value=j.hoursReading!=null?j.hoursReading:(currentServiceMachine.currentHours??'');document.getElementById('svcDate').value=j.date||todayISO();document.getElementById('svcTechName').value=j.engineerName||currentEngineer.name;document.getElementById('svcSignName').value=j.engineerName||currentEngineer.name;renderServiceLiveState();showScreen('service-form');
   }else openExistingLiveJob(id);
 }
 function renderEngineerActivityOverview(){
