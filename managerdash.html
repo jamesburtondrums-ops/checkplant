@@ -439,11 +439,68 @@ async function removeSupportEngineer(id,engineerId){
  await db.collection('liveJobs').doc(id).update({supportEngineerIds:ids.filter(x=>x!==engineerId),supportEngineerNames:names.filter((n,i)=>i!==idx),updatedAt:firebase.firestore.Timestamp.now()});
  toast('Supporting engineer removed');
 }
-async function pauseJobFromManager(id){
- const j=liveJobs.find(x=>x.id===id);if(!j||j.status!=='active')return toast('Job is not currently live');
- const now=Date.now(),added=Math.max(0,now-jobTsMs(j.activeStartedAt)),note={text:'Job paused by ManagerDash',by:'ManagerDash',at:new Date().toISOString(),event:'manager_pause'};
- await db.collection('liveJobs').doc(id).update({status:'paused',accumulatedMs:(Number(j.accumulatedMs)||0)+added,activeStartedAt:null,progressNotes:firebase.firestore.FieldValue.arrayUnion(note),updatedAt:firebase.firestore.Timestamp.now()});
- toast('Job paused');
+const managerTimerPending=new Set();
+function managerTimerPatch(job,action,nowMs,stamp,noteValue){
+ const base=Number(job.accumulatedMs??0);
+ if(!Number.isFinite(base)||base<0)throw Error('Invalid recorded job duration; review this job before changing its timer');
+ if(action==='pause'){
+  if(job.status!=='active')throw Error('Job is no longer running');
+  const started=jobTsMs(job.activeStartedAt);
+  if(!Number.isFinite(started)||started<=0||started>nowMs)throw Error('Invalid timer start time; review this job before pausing');
+  return {status:'paused',accumulatedMs:base+nowMs-started,activeStartedAt:null,progressNotes:noteValue,updatedAt:stamp};
+ }
+ if(action!=='start'&&action!=='resume')throw Error('Unknown timer action');
+ if(action==='start'&&!['assigned','planned'].includes(job.status)||action==='resume'&&job.status!=='paused')throw Error('Job status changed; use the current timer controls');
+ if(!job.engineerId||job.externalWork===true||job.jobType==='external')throw Error('Assign an internal lead engineer before starting this timer');
+ if(action==='resume'&&!job.startedAt)throw Error('Original start time is missing; review this job before resuming');
+ return {status:'active',accumulatedMs:base,startedAt:job.startedAt||stamp,activeStartedAt:stamp,progressNotes:noteValue,updatedAt:stamp};
+}
+async function changeManagerJobTimer(id,action){
+ if(!managerUnlocked)return toast('Manager sign-in required');
+ if(managerTimerPending.has(id))return;
+ const displayed=liveJobs.find(j=>j.id===id);
+ if(!displayed)return toast('Job no longer available');
+ if(action!=='pause'&&(!displayed.engineerId||!engineers.some(e=>e.id===displayed.engineerId&&e.active!==false)||displayed.externalWork===true||displayed.jobType==='external'))return toast('Assign an active internal lead engineer first');
+ if(action==='start'&&displayed.status==='planned'&&(displayed.plannedDate||displayed.date||'')>todayISO()&&!confirm('Start this planned job before its scheduled date?'))return;
+ managerTimerPending.add(id);
+ const controls=[...document.querySelectorAll('[data-manager-timer-action]')].filter(el=>el.dataset.managerTimerAction===id);
+ controls.forEach(el=>el.disabled=true);
+ try{
+  const ref=db.collection('liveJobs').doc(id);
+  const otherRefs=[];
+  if(action!=='pause'){
+   const active=await db.collection('liveJobs').where('engineerId','==',displayed.engineerId).get({source:'server'});
+   for(const d of active.docs)if(d.id!==id&&d.data().status==='active')otherRefs.push(d.ref);
+  }
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(ref);
+   if(!snap.exists)throw Error('Job no longer exists');
+   const job=snap.data();
+   if(job.engineerId!==displayed.engineerId)throw Error('Lead engineer changed; reopen the job controls');
+   if(action!=='pause'){
+    const other=await Promise.all(otherRefs.map(r=>tx.get(r)));
+    if(other.some(d=>d.exists&&d.data().status==='active'&&d.data().engineerId===job.engineerId))throw Error('This engineer already has a running job. Pause it before starting another');
+   }
+   const nowMs=Date.now(),stamp=firebase.firestore.Timestamp.fromMillis(nowMs);
+   const verb=action==='pause'?'paused':action==='resume'?'resumed':'started';
+   const note={text:'Job '+verb+' by ManagerDash on behalf of '+(job.engineerName||'engineer'),by:'ManagerDash',at:new Date(nowMs).toISOString(),event:'manager_'+action};
+   tx.update(ref,managerTimerPatch(job,action,nowMs,stamp,firebase.firestore.FieldValue.arrayUnion(note)));
+  });
+  toast('Job timer '+(action==='pause'?'paused':action==='resume'?'resumed':'started'));
+ }catch(err){console.error('Manager timer change failed',err);toast(err.message||'Could not change job timer');}
+ finally{managerTimerPending.delete(id);controls.forEach(el=>el.disabled=false);}
+}
+function pauseJobFromManager(id){return changeManagerJobTimer(id,'pause');}
+function startJobFromManager(id){return changeManagerJobTimer(id,'start');}
+function resumeJobFromManager(id){return changeManagerJobTimer(id,'resume');}
+function managerTimerControls(j){
+ const active=j.status==='active',paused=j.status==='paused',planned=['assigned','planned'].includes(j.status);
+ if(!active&&!paused&&!planned)return '';
+ if(!active&&(!j.engineerId||j.externalWork===true||j.jobType==='external'||!engineers.some(e=>e.id===j.engineerId&&e.active!==false)))return '';
+ const name=active?'pauseJobFromManager':paused?'resumeJobFromManager':'startJobFromManager';
+ const label=active?'Pause Timer':paused?'Resume Timer':'Start Timer';
+ const safeId=escapeHtml(JSON.stringify(j.id));
+ return '<button type="button" class="btn '+(active?'btn-secondary':'btn-primary')+' btn-sm" data-manager-timer-action="'+escapeHtml(j.id)+'" '+(managerTimerPending.has(j.id)?'disabled ':'')+'onclick="'+name+'('+safeId+')">'+label+'</button>';
 }
 async function saveManagerJobEdits(id){
  const j=liveJobs.find(x=>x.id===id);if(!j)return;
@@ -533,7 +590,7 @@ function jobCardHtml(j){
  const supportIds=Array.isArray(j.supportEngineerIds)?j.supportEngineerIds:[],supportNames=Array.isArray(j.supportEngineerNames)?j.supportEngineerNames:[];
  const support=supportIds.length?supportIds.map((id,i)=>'<span class="badge" style="margin:3px">'+escapeHtml(supportNames[i]||'Support')+' <button type="button" title="Remove support" style="border:0;background:transparent;cursor:pointer" onclick="removeSupportEngineer(\''+j.id+'\',\''+id+'\')">×</button></span>').join(''):'<span class="job-meta">No supporting engineers</span>';
  const supportOptions=engineers.filter(e=>e.active!==false&&e.id!==j.engineerId&&!supportIds.includes(e.id)).map(e=>'<option value="'+e.id+'">'+escapeHtml(e.name)+'</option>').join('');
- return '<div class="job-card '+escapeHtml(j.status||'assigned')+'"><div class="job-main"><div><div class="job-title">'+escapeHtml(j.jobId||'Job')+' · '+escapeHtml(j.machineName||'Asset')+'</div><div class="job-meta">'+type+' · Lead: '+escapeHtml(j.engineerName||'Unassigned')+(j.isDamage?' · DAMAGE':'')+(j.plannedDate?' · '+escapeHtml(j.plannedDate):'')+'</div>'+(external&&j.externalLocation?'<div style="margin-top:8px;color:#6d28d9;font-weight:700">External location: '+escapeHtml(j.externalLocation)+'</div>':'')+(j.jobDescription?'<div style="margin-top:8px">'+escapeHtml(j.jobDescription)+'</div>':'')+'</div><div class="job-actions">'+(time?'<strong data-manager-job-time="'+j.id+'">'+time+'</strong>':'')+(j.status==='active'?'<button class="btn btn-secondary btn-sm" onclick="pauseJobFromManager(\''+j.id+'\')">Pause</button>':'')+'<select id="reassign-'+j.id+'" title="Lead engineer" onchange="reassignJob(\''+j.id+'\')">'+engineers.filter(e=>e.active!==false).map(e=>'<option value="'+e.id+'" '+(e.id===j.engineerId?'selected':'')+'>'+escapeHtml(e.name)+'</option>').join('')+'</select></div></div><div class="job-edit-grid"><div><label>Work Date</label><input type="date" id="jobdate-'+j.id+'" value="'+escapeHtml(j.plannedDate||j.date||todayISO())+'"></div><div style="align-self:end"><button class="btn btn-secondary btn-sm" onclick="rescheduleJob(\''+j.id+'\')">Change Date</button> <button class="btn btn-danger btn-sm" onclick="cancelJobFromManager(\''+j.id+'\')">Cancel</button></div><div class="full"><label>Job Description / Instructions</label><textarea class="job-large-textarea" rows="6" id="jobdesc-'+j.id+'">'+escapeHtml(j.jobDescription||'')+'</textarea></div><div class="full"><label>Add Manager Note</label><textarea class="job-large-textarea" rows="6" id="jobnote-'+j.id+'" placeholder="Add instruction or update"></textarea><button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="saveManagerJobEdits(\''+j.id+'\')">Save Update</button></div><div class="full"><details class="manager-complete-panel"><summary>Complete on Behalf of Engineer</summary><div class="row"><div><label>Reason</label><select id="mgrcomplete-reason-'+j.id+'"><option value="">-- Select reason --</option><option>Environment</option><option>Hazard / Unsafe to Use Device</option><option>No Signal / Connectivity</option><option>Other</option></select></div><div><label>Outcome</label><select id="mgrcomplete-outcome-'+j.id+'"><option value="">-- Select outcome --</option><option>Repaired</option><option>Ordered</option><option>Temporary Repair</option><option>Inspected / No Fault Found</option><option>Completed</option><option>Further Work Required</option></select></div></div><label style="margin-top:10px">Final Work Carried Out / Completion Notes</label><textarea class="job-large-textarea" rows="6" id="mgrcomplete-notes-'+j.id+'" placeholder="Enter the engineer\'s final work notes and anything needed for sign-off."></textarea><button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="completeJobOnBehalf(\''+j.id+'\')">Complete Job on Behalf</button></details></div><div class="full"><label>Supporting Engineers</label><div style="margin-bottom:6px">'+support+'</div><div class="row"><select id="support-'+j.id+'"><option value="">-- Add supporting engineer --</option>'+supportOptions+'</select><button class="btn btn-secondary btn-sm" onclick="addSupportEngineer(\''+j.id+'\')">Add Support</button></div></div></div></div>';
+ return '<div class="job-card '+escapeHtml(j.status||'assigned')+'"><div class="job-main"><div><div class="job-title">'+escapeHtml(j.jobId||'Job')+' · '+escapeHtml(j.machineName||'Asset')+'</div><div class="job-meta">'+type+' · Lead: '+escapeHtml(j.engineerName||'Unassigned')+(j.isDamage?' · DAMAGE':'')+(j.plannedDate?' · '+escapeHtml(j.plannedDate):'')+'</div>'+(external&&j.externalLocation?'<div style="margin-top:8px;color:#6d28d9;font-weight:700">External location: '+escapeHtml(j.externalLocation)+'</div>':'')+(j.jobDescription?'<div style="margin-top:8px">'+escapeHtml(j.jobDescription)+'</div>':'')+'</div><div class="job-actions">'+(time?'<strong data-manager-job-time="'+j.id+'">'+time+'</strong>':'')+managerTimerControls(j)+'<select id="reassign-'+j.id+'" title="Lead engineer" onchange="reassignJob(\''+j.id+'\')">'+engineers.filter(e=>e.active!==false).map(e=>'<option value="'+e.id+'" '+(e.id===j.engineerId?'selected':'')+'>'+escapeHtml(e.name)+'</option>').join('')+'</select></div></div><div class="job-edit-grid"><div><label>Work Date</label><input type="date" id="jobdate-'+j.id+'" value="'+escapeHtml(j.plannedDate||j.date||todayISO())+'"></div><div style="align-self:end"><button class="btn btn-secondary btn-sm" onclick="rescheduleJob(\''+j.id+'\')">Change Date</button> <button class="btn btn-danger btn-sm" onclick="cancelJobFromManager(\''+j.id+'\')">Cancel</button></div><div class="full"><label>Job Description / Instructions</label><textarea class="job-large-textarea" rows="6" id="jobdesc-'+j.id+'">'+escapeHtml(j.jobDescription||'')+'</textarea></div><div class="full"><label>Add Manager Note</label><textarea class="job-large-textarea" rows="6" id="jobnote-'+j.id+'" placeholder="Add instruction or update"></textarea><button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="saveManagerJobEdits(\''+j.id+'\')">Save Update</button></div><div class="full"><details class="manager-complete-panel"><summary>Complete on Behalf of Engineer</summary><div class="row"><div><label>Reason</label><select id="mgrcomplete-reason-'+j.id+'"><option value="">-- Select reason --</option><option>Environment</option><option>Hazard / Unsafe to Use Device</option><option>No Signal / Connectivity</option><option>Other</option></select></div><div><label>Outcome</label><select id="mgrcomplete-outcome-'+j.id+'"><option value="">-- Select outcome --</option><option>Repaired</option><option>Ordered</option><option>Temporary Repair</option><option>Inspected / No Fault Found</option><option>Completed</option><option>Further Work Required</option></select></div></div><label style="margin-top:10px">Final Work Carried Out / Completion Notes</label><textarea class="job-large-textarea" rows="6" id="mgrcomplete-notes-'+j.id+'" placeholder="Enter the engineer\'s final work notes and anything needed for sign-off."></textarea><button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="completeJobOnBehalf(\''+j.id+'\')">Complete Job on Behalf</button></details></div><div class="full"><label>Supporting Engineers</label><div style="margin-bottom:6px">'+support+'</div><div class="row"><select id="support-'+j.id+'"><option value="">-- Add supporting engineer --</option>'+supportOptions+'</select><button class="btn btn-secondary btn-sm" onclick="addSupportEngineer(\''+j.id+'\')">Add Support</button></div></div></div></div>';
 }
 function renderAssignmentBoard(){
  const liveWrap=document.getElementById('liveJobsBoard'),plannedWrap=document.getElementById('plannedJobsBoard');if(!liveWrap||!plannedWrap)return;
