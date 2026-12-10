@@ -100,14 +100,21 @@ async function authoriseJobCard(id){
  const r=records.find(x=>x.id===id);if(!r)return;
  const auth=document.getElementById('auth-'+id).value.trim();if(!auth)return toast('Enter who is authorising the hours');
  const hours=validDowntimeHours(document.getElementById('hours-'+id).value);if(hours===null)return toast('Enter valid authorised hours');
- const ref=await db.collection('costEntries').add({
+ const recordRef=db.collection('records').doc(r.id),ref=db.collection('costEntries').doc('job-card-'+r.id);
+ try{
+ await db.runTransaction(async tx=>{
+  const [fresh,existing]=await Promise.all([tx.get(recordRef),tx.get(ref)]);
+  if(!fresh.exists||fresh.data().billingStatus!=='awaiting_authorisation'||fresh.data().costEntryId||existing.exists)throw Error('This job card has already been authorised or is no longer available');
+  tx.set(ref,{
   workSource:isExternalRecord(r)?'external':'internal',...(isExternalRecord(r)?{externalJobRef:r.recordId||r.id,externalMachineId:r.externalMachineId||r.machineName||'',externalMachineDescription:r.externalMachineDescription||r.machineName||'',customerAddress:r.externalLocation||'',customerName:r.customerName||'',externalWorkDone:r.notes||r.jobDescription||'',externalCompletedBy:r.signName||r.technician||'',externalStatus:'Awaiting final sign-off'}:{}),linkedRecordId:r.id,liveJobId:r.liveJobId||null,defectRefIds:r.defectRefIds||(r.defectRefId?[r.defectRefId]:[]),defectRefId:r.defectRefId||null,defectId:r.defectId||null,jobCardId:r.recordId||r.id,machineId:r.machineId||'',machineName:r.machineName||r.subject||'',branch:r.branch||'',date:r.date||todayISO(),
   workType:r.type==='service'?'Service':(r.jobCategory||'Ad-Hoc Repair'),
   labourHours:hours,authorisedHours:hours,downtimeHours:isExternalRecord(r)?null:jobDowntimeTotal(hours,null),extraDefectDowntimeHours:null,labourRate:0,labourCost:0,parts:[],partsCost:0,otherCost:0,totalCost:0,
   costStatus:'hours_authorised',authorisedBy:auth,authorisedAt:firebase.firestore.Timestamp.now(),
   isDamage:!!r.isDamage,damageDriver:r.damageDriver||'',damageIncident:r.damageIncident||'',notes:r.notes||'',createdAt:firebase.firestore.Timestamp.now(),updatedAt:firebase.firestore.Timestamp.now()
  });
- await db.collection('records').doc(r.id).set({billingStatus:'authorised',authorisedHours:hours,billingAuthorisedBy:auth,billingAuthorisedAt:firebase.firestore.Timestamp.now(),costEntryId:ref.id},{merge:true});
+  tx.set(recordRef,{billingStatus:'authorised',authorisedHours:hours,billingAuthorisedBy:auth,billingAuthorisedAt:firebase.firestore.Timestamp.now(),costEntryId:ref.id},{merge:true});
+ });
+ }catch(err){return toast('Could not authorise job card: '+err.message);}
  toast('Hours authorised — job moved to final cost sign-off');
 }
 let signoffRequests=[],signoffLedger=[],signoffPartsReady=false,signoffLedgerReady=false;
