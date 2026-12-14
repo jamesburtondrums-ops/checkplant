@@ -32,6 +32,29 @@ if(['/api/complete','/api/correct'].includes(p)&&m==='POST'){const correct=p.end
 if(['/api/approve','/api/cancel','/api/release'].includes(p)&&m==='POST'){manager();const uid=str(b.id);let r;if(p.endsWith('approve'))r=await run("UPDATE loads SET status='approved',approved_by=?,approved_at=?,changed_by=?,changed_at=? WHERE id=? AND status='completed' AND kg>0 AND ticket IS NOT NULL",actor,at,actor,at,uid);else if(p.endsWith('cancel'))r=await run("UPDATE loads SET status='cancelled',note=?,changed_by=?,changed_at=? WHERE id=? AND status='available'",str(b.note,500),actor,at,uid);else r=await run("UPDATE loads SET status='available',registration=NULL,reserved_by=NULL,reserved_at=NULL,note=?,changed_by=?,changed_at=? WHERE id=? AND status='reserved'",str(b.note,500),actor,at,uid);if(!r.meta.changes)fail('Load status has changed',409);return json({ok:true})}
 if(p==='/api/close'&&m==='POST'){manager();const uid=str(b.id);const r=await run("UPDATE allocations SET closed_at=?,closed_by=? WHERE id=? AND closed_at IS NULL AND NOT EXISTS(SELECT 1 FROM loads WHERE allocation_id=? AND status NOT IN ('approved','cancelled'))",at,actor,uid,uid);if(!r.meta.changes)fail('Approve or cancel all slots first',409);await run("INSERT INTO audit(allocation_id,event,actor,at) VALUES(?,'allocation signed off',?,?)",uid,actor,at);return json({ok:true})}
 if(p==='/api/users'){manager();if(m==='GET')return json({users:await all('SELECT id,username,name,role,active FROM users ORDER BY name')});const c=credentials(b);if(!['standard','manager'].includes(b.role))fail('Invalid role');const salt=random();await run('INSERT INTO users(id,username,name,role,salt,hash) VALUES(?,?,?,?,?,?)',id(),c.username,c.name,b.role,salt,await passwordHash(c.password,salt));return json({ok:true})}
+if(p==='/api/change-password'&&m==='POST'){
+ manager();
+ const uid=str(b.id),next=b.new_password,confirmation=b.confirm_password,current=b.current_password;
+ if(typeof next!=='string'||next.length<12||next.length>128)fail('New password must be 12–128 characters');
+ if(next!==confirmation)fail('New passwords do not match');
+ if(typeof current!=='string'||!current.length||current.length>128)fail('Enter your current manager password');
+ const ms=Date.now(),key=await digest('password-change:'+actor);
+ const lim=await one('INSERT INTO login_limits(key,n,until_ms) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET n=CASE WHEN until_ms<=? THEN 1 ELSE n+1 END,until_ms=CASE WHEN until_ms<=? THEN excluded.until_ms ELSE until_ms END RETURNING n',key,ms+900000,ms,ms);
+ if(lim.n>5)fail('Too many password confirmation attempts. Try again in 15 minutes.',429);
+ const own=await one("SELECT salt,hash FROM users WHERE id=? AND active=1 AND role='manager'",actor);
+ if(!own||!eq(await passwordHash(current,own.salt),own.hash))fail('Your current manager password is incorrect',403);
+ const target=await one('SELECT id,salt,hash FROM users WHERE id=?',uid);
+ if(!target)fail('Account not found',404);
+ if(eq(await passwordHash(next,target.salt),target.hash))fail('Choose a different password');
+ const salt=random(),h=await passwordHash(next,salt);
+ const result=await db.batch([
+ q("UPDATE users SET salt=?,hash=? WHERE id=? AND salt=? AND hash=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND active=1 AND role='manager' AND salt=? AND hash=?) AND EXISTS(SELECT 1 FROM sessions WHERE token=? AND user_id=? AND expires>?)",salt,h,uid,target.salt,target.hash,actor,own.salt,own.hash,token,actor,Date.now()),
+ q("DELETE FROM sessions WHERE user_id=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND salt=? AND hash=?)",uid,uid,salt,h),
+ q("DELETE FROM login_limits WHERE key=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND salt=? AND hash=?)",key,uid,salt,h)
+ ]);
+ if(!result[0].meta.changes)fail('Account or session changed. Sign in again and retry.',409);
+ return json({ok:true,sign_in_again:uid===actor},200,uid===actor?{'Set-Cookie':'kcm_collection=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'}:{});
+}
 if(p==='/api/user-status'&&m==='POST'){manager();const uid=str(b.id);if(uid===actor||![0,1].includes(b.active))fail('Invalid change');await db.batch([q('UPDATE users SET active=? WHERE id=?',b.active,uid),q('DELETE FROM sessions WHERE user_id=?',uid)]);return json({ok:true})}
 if(p==='/api/report'&&m==='GET'){manager();const period=u.searchParams.get('period'),from=date(u.searchParams.get('date')),to=new Date(from);if(period==='weekly'){from.setUTCDate(from.getUTCDate()-(from.getUTCDay()+6)%7);to.setTime(+from);to.setUTCDate(to.getUTCDate()+6)}else if(period==='monthly'){from.setUTCDate(1);to.setTime(+from);to.setUTCMonth(to.getUTCMonth()+1);to.setUTCDate(0)}else if(period!=='daily')fail('Invalid period');const start=from.toISOString().slice(0,10),end=to.toISOString().slice(0,10),out=await db.batch([q("SELECT a.customer,a.waste,SUM(CASE WHEN l.status='approved' THEN 1 ELSE 0 END) approved_loads,SUM(CASE WHEN l.status='approved' THEN l.kg ELSE 0 END) approved_kg,SUM(CASE WHEN l.status='completed' THEN 1 ELSE 0 END) pending_loads,SUM(CASE WHEN l.status='completed' THEN l.kg ELSE 0 END) pending_kg FROM loads l JOIN allocations a ON a.id=l.allocation_id WHERE l.collection_date BETWEEN ? AND ? AND l.status IN ('completed','approved') GROUP BY a.customer,a.waste ORDER BY a.customer,a.waste",start,end),q("SELECT l.collection_date,a.customer,a.waste,a.reference,l.slot,l.registration,l.ticket,l.kg,l.status,c.name completed_name,p.name approved_name,l.approved_at FROM loads l JOIN allocations a ON a.id=l.allocation_id LEFT JOIN users c ON c.id=l.completed_by LEFT JOIN users p ON p.id=l.approved_by WHERE l.collection_date BETWEEN ? AND ? AND l.status IN ('completed','approved') ORDER BY l.collection_date,a.reference,l.slot",start,end)]);return json({start,end,summary:out[0].results,detail:out[1].results})}
 fail('Not found',404)
