@@ -111,7 +111,7 @@
     }).join('')+'</tbody></table>'+(sorted.length?'':'<div class="as-empty">No matching parts requests.</div>');
   }
   function openDefects(defects) {
-    return defects.filter(d=>d.status==='open').slice().sort((a,b)=>
+    return defects.filter(d=>d.status==='open'&&(d.source==='running'||!/fire\s*extinguisher/i.test(String(d.itemName||d.inspectionItemName||'')))).slice().sort((a,b)=>
       String(a.machineName||a.machineId||'').localeCompare(String(b.machineName||b.machineId||''),'en-GB',{numeric:true}) ||
       noteTime(a.raisedAt||a.dateRaised)-noteTime(b.raisedAt||b.dateRaised));
   }
