@@ -113,3 +113,13 @@
 .asset-status.as-wall .as-requests-panel td{padding:5px 6px}
 .asset-status .as-requests-panel .as-job-meta{white-space:normal}
 @media(max-width:600px){.asset-status:not(.as-wall) .as-requests-panel{overflow-x:auto}.asset-status:not(.as-wall) .as-requests-panel table{min-width:620px}}
+
+/* A separate, two-column defect review screen. */
+.asset-status .as-defects-panel{display:none;min-width:0;width:100%}
+.asset-status[data-mode="defects"] .as-assets-panel,.asset-status[data-mode="defects"] .as-jobs-panel,.asset-status[data-mode="defects"] .as-requests-panel{display:none}
+.asset-status[data-mode="defects"] .as-defects-panel{display:block}
+.asset-status .as-defects-panel table{width:100%;table-layout:fixed}
+.asset-status .as-defects-panel td{padding:9px 8px;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.asset-status .as-defect-link{color:#d9edff;text-decoration:underline;text-underline-offset:3px;display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.asset-status .as-defect-link:focus-visible{outline:2px solid #7fe0b1;outline-offset:3px}
+.asset-status.as-wall .as-defects-panel td{padding:5px 8px}

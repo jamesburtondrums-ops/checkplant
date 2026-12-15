@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CheckPlant — KCM Waste Management</title>
-<link rel="stylesheet" href="asset-status.css?v=20261126-requests">
+<link rel="stylesheet" href="asset-status.css?v=20261215-defects">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -238,6 +238,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focu
 <div class="card"><div class="section-title">Safety Check — <span id="checkCategoryName"></span></div>
 <div class="row"><div><label>Machine <span class="required-star">*</span></label><select id="chkMachineSelect" onchange="onCheckMachineChosen()"><option value="">-- Choose machine --</option></select></div><div><label>Date</label><input type="date" id="chkDate"></div></div>
 <div class="row" style="margin-top:12px"><div><label>Hours <span class="required-star">*</span></label><input type="number" id="chkHours" min="0"></div></div></div>
+<div class="card"><button type="button" class="btn btn-secondary btn-block" onclick="cpOpenRunningDefect()">Log Running Defect</button><p class="progress-note">Report a fault at any time, without completing a safety check.</p></div>
+<dialog id="cpRunningDefectDialog" style="width:calc(100% - 32px);max-width:520px;max-height:90vh;overflow:auto;border:0;border-radius:14px;padding:18px">
+<div class="section-title">Log Running Defect</div>
+<p id="cpRunningMachine" style="font-weight:700"></p>
+<label for="cpRunningName">Operator name *</label><input id="cpRunningName" type="text" maxlength="120" autocomplete="name">
+<label for="cpRunningDescription">Defect description *</label><textarea id="cpRunningDescription" maxlength="1000" rows="4" placeholder="Describe exactly what is wrong"></textarea>
+<p class="progress-note">If the machine is unsafe, stop using it and follow site safety procedures. Logging a defect does not authorise continued use.</p>
+<input id="cpRunningPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+<button type="button" class="btn btn-secondary btn-block" id="cpRunningPhotoBtn" onclick="document.getElementById('cpRunningPhotoInput').click()">Take / Add Defect Photo</button>
+<p class="progress-note">Optional · Up to 2 photos, automatically compressed to 100 KB each.</p>
+<div id="cpRunningPreviews" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+<p id="cpRunningStatus" role="status" style="min-height:20px"></p>
+<button type="button" class="btn btn-primary btn-block" id="cpRunningSave" onclick="cpSaveRunningDefect()">Submit Running Defect</button>
+<button type="button" class="btn btn-secondary btn-block" id="cpRunningCancel" onclick="cpCloseRunningDefect()">Cancel</button>
+</dialog>
 <div id="checkStartPrompt" class="card" style="display:none;text-align:center;border:2px solid var(--navy)">
 <div class="section-title">Check this machine?</div>
 <p class="progress-note">Starting the check will begin the timer. The timer stops when the completed check is submitted.</p>
@@ -267,6 +282,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focu
 <button class="back-link" onclick="showScreen('defect-select')">← Back</button>
 <div class="card"><div class="section-title">🛠️ Defect Resolution</div>
 <div class="row"><div><label>Defect ID</label><input type="text" id="defDefectId" disabled style="font-weight:700;color:var(--navy)"></div><div><label>Machine</label><input type="text" id="defMachineName" disabled></div><div><label>Defect</label><input type="text" id="defItemName" disabled></div></div>
+<p id="defOperatorDescription" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button type="button" class="btn btn-secondary btn-sm" id="defOperatorPhotos" style="display:none" onclick="if(currentDefect)cpViewDefectPhotos(currentDefect.id)">View Operator Photos</button>
 <div class="row" style="margin-top:12px"><div><label>Date Raised</label><input type="text" id="defDateRaised" disabled></div><div><label>Days Outstanding</label><input type="text" id="defDaysOutstanding" disabled></div></div><button class="btn btn-secondary btn-sm" style="margin-top:12px" type="button" onclick="viewCurrentDefectPDF()">View Full Defect PDF & Notes</button>
 <div class="row" style="margin-top:12px"><div><label>Hours <span class="required-star">*</span></label><input type="number" id="defHours" min="0"></div><div><label>Date Resolved</label><input type="date" id="defResolvedDate"></div></div></div>
 <div class="card"><div class="section-title">Work Carried Out</div><textarea id="defWorkDone"></textarea></div>
@@ -1162,7 +1178,7 @@ db.collection('categories').onSnapshot(async s=>{
 db.collection('records').orderBy('createdAt','desc').limit(RECENT_RECORD_LIMIT).onSnapshot(applyRecentRecordsSnapshot,e=>setConn(false,"Rec error: "+e.message));
 // Services have their own uncapped subscription: daily checks must not hide old services.
 db.collection('records').where('type','==','service').onSnapshot({includeMetadataChanges:true},applyServiceHistorySnapshot,e=>{serviceHistoryError=true;refreshServiceHistoryViews();console.error('Service history load failed',e);});
-db.collection('defects').orderBy('dateRaised','desc').onSnapshot(s=>{defects=s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>!isFireExtinguisherItem(d.itemName||d.inspectionItemName));renderDefectsTable();renderOutstandingDefectsList();},e=>setConn(false,"Def error: "+e.message));
+db.collection('defects').orderBy('dateRaised','desc').onSnapshot(s=>{defects=s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>!isFireExtinguisherItem(d.itemName||d.inspectionItemName));renderDefectsTable();renderOutstandingDefectsList();if(!s.metadata.fromCache)cpOpenLinkedDefect();},e=>setConn(false,"Def error: "+e.message));
 db.collection('bookings').orderBy('date').onSnapshot(s=>{bookings=s.docs.map(d=>({id:d.id,...d.data()}));renderCalendar();renderHomeUpcomingBookings();},e=>setConn(false,"Book error: "+e.message));
 }
 function showScreen(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+n).classList.add('active');if(n==='backoffice')switchOfficeTab('daily');window.scrollTo(0,0);}
@@ -1358,8 +1374,10 @@ function collectItems(containerId,items){const c=document.getElementById(contain
 items.forEach((item,idx)=>{const boxes=c.querySelectorAll('.check-box[data-idx="'+idx+'"]');let status='Not checked';boxes.forEach(b=>{if(b.classList.contains('active'))status=b.textContent.trim();});let note='';if(containerId==='checkItemsList'){const noteEl=c.querySelector('.defect-note-inline[data-idx="'+idx+'"]');note=noteEl?noteEl.value.trim():'';}res.push({name:item,status,defectNote:note});});return res;}
 function defectRaisedTimestamp(d){if(d.raisedAt&&d.raisedAt.toDate)return d.raisedAt.toDate().getTime();return new Date((d.dateRaised||'1970-01-01')+'T00:00:00').getTime();}
 function renderOutstandingDefectsList(){const w=document.getElementById('outstandingDefectsList');if(!w)return;const open=defects.filter(d=>d.status==='open').sort((a,b)=>defectRaisedTimestamp(a)-defectRaisedTimestamp(b));if(!open.length){w.innerHTML='<div class="empty-state">No outstanding defects.</div>';return;}w.innerHTML='';open.forEach(d=>{const days=daysBetween(d.dateRaised,todayISO());const row=document.createElement('div');row.className='machine-list-item';row.onclick=()=>openDefectForm(d.id);const raisedTime=d.raisedAt&&d.raisedAt.toDate?d.raisedAt.toDate().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';const count=d.reportCount>1?' · Reported '+d.reportCount+' times':'';row.innerHTML=`<div><div class="mname">${d.defectId?'['+escapeHtml(d.defectId)+'] ':''}${escapeHtml(d.machineName)} — ${escapeHtml(d.itemName)}</div><div class="mlast">Raised ${escapeHtml(d.dateRaised||'')}${raisedTime?' at '+escapeHtml(raisedTime):''}${count}</div></div><div style="display:flex;align-items:center;gap:8px"><button class="btn btn-secondary btn-sm" type="button" data-view-defect="${d.id}">View PDF</button><span class="badge red">${days}d</span></div>`;row.querySelector('[data-view-defect]').onclick=(event)=>{event.stopPropagation();viewDefectPDF(d.id);};if((d.photoRefs||[]).length){const b=document.createElement('button');b.type='button';b.className='btn btn-secondary btn-sm';b.textContent='Photos ('+d.photoRefs.length+')';b.onclick=e=>{e.stopPropagation();cpViewDefectPhotos(d.id);};row.lastElementChild.prepend(b);}w.appendChild(row);});}
-function openDefectForm(id){currentDefect=defects.find(d=>d.id===id);if(!currentDefect)return;
+function openDefectForm(id){currentDefect=defects.find(d=>d.id===id);if(!currentDefect||currentDefect.status!=='open'){currentDefect=null;return toast('This defect is no longer outstanding');}
 document.getElementById('defMachineName').value=currentDefect.machineName;document.getElementById('defItemName').value=currentDefect.itemName;
+document.getElementById('defOperatorDescription').textContent=currentDefect.lastObservedCondition||currentDefect.itemName||'';
+document.getElementById('defOperatorPhotos').style.display=(currentDefect.photoRefs||[]).length?'inline-block':'none';
 const idField=document.getElementById('defDefectId');if(idField)idField.value=currentDefect.defectId||currentDefect.id;
 document.getElementById('defDateRaised').value=currentDefect.dateRaised;document.getElementById('defDaysOutstanding').value=daysBetween(currentDefect.dateRaised,todayISO())+' days';
 const m=machines.find(x=>x.id===currentDefect.machineId);document.getElementById('defHours').value=m?(m.currentHours||''):'';
@@ -1482,6 +1500,7 @@ if(completeBtn){completeBtn.disabled=false;completeBtn.textContent='Complete Che
 toast(defectFailures?'Check completed — '+defectFailures+' defect record could not be created':'Check completed successfully');
 }else if(mode==='defect'){
 if(!currentDefect){toast('Select a defect');return;}
+if(!defects.some(d=>d.id===currentDefect.id&&d.status==='open')){toast('This defect has already been resolved');showScreen('defect-select');return;}
 const signName=document.getElementById('defSignName').value.trim(),signDate=document.getElementById('defSignDate').value,hours=document.getElementById('defHours').value,workDone=document.getElementById('defWorkDone').value.trim(),sig=sigPads['sigPadDefect'];
 if(!signName||!signDate){toast('Enter name and date');return;}if(!sig||!sig.hasSignature){toast('Draw signature');return;}if(hours===''){toast('Enter hours');return;}if(!workDone){toast('Describe work');return;}
 const m=machines.find(x=>x.id===currentDefect.machineId);
@@ -2118,7 +2137,7 @@ document.getElementById('defResolvedDate').value=todayISO();document.getElementB
 document.getElementById('bookingDate').value=todayISO();
 document.getElementById('adhocDate').value=todayISO();populateAdHocCategories();
 </script>
-<script src="asset-status.js?v=20261126-requests"></script>
+<script src="asset-status.js?v=20261215-defects"></script>
 <script>
 /* Parts ordering and cost ledger — shared Firestore */
 let cpPartRequests=[],cpSuppliers=[],cpStockParts=[];
@@ -2368,8 +2387,82 @@ async function cpViewDefectPhotos(id){
  // Only fetch a photograph when its individual button is pressed.
  for(const [i,r] of refs.entries()){const b=document.createElement('button');b.type='button';b.className='btn btn-secondary btn-block';b.style.marginTop='8px';b.textContent='Load photo '+(i+1)+' ('+Math.ceil((r.bytes||0)/1024)+' KB)';b.onclick=async()=>{b.disabled=true;try{const doc=await db.collection('defectPhotos').doc(r.id).get();const p=doc.data();if(!doc.exists||!p?.data?.startsWith('data:image/jpeg;base64,'))throw Error('Photo unavailable');const image=document.createElement('img');image.src=p.data;image.alt='Defect evidence '+(i+1);image.style.cssText='display:block;width:100%;height:auto;margin:10px 0;border-radius:8px';b.replaceWith(image);}catch(e){b.disabled=false;toast('Unable to load photograph: '+e.message);}};list.appendChild(b);}
 }
+let cpRunningState=null;
+function cpOpenRunningDefect(){
+ const m=currentCheckMachine;if(!m)return toast('Select a machine first');
+ const dialog=document.getElementById('cpRunningDefectDialog');
+ if(dialog.open)return;
+ cpRunningState={machine:{id:m.id,name:m.name},photos:[],busy:false,pending:false,ref:db.collection('defects').doc()};
+ document.getElementById('cpRunningMachine').textContent=m.name;
+ document.getElementById('cpRunningName').value=document.getElementById('chkSignName').value.trim();
+ document.getElementById('cpRunningDescription').value='';
+ document.getElementById('cpRunningStatus').textContent='';
+ cpRunningRenderPhotos();cpRunningControls();dialog.showModal();
+}
+function cpRunningControls(){
+ const s=cpRunningState;if(!s)return;
+ document.getElementById('cpRunningSave').disabled=s.busy||s.pending;
+ document.getElementById('cpRunningPhotoBtn').disabled=s.busy||s.pending||s.photos.length>=CP_PHOTOS_PER_ITEM;
+ document.getElementById('cpRunningCancel').disabled=s.busy||s.pending;
+ document.getElementById('cpRunningName').disabled=s.busy;
+ document.getElementById('cpRunningDescription').disabled=s.busy;
+}
+function cpCloseRunningDefect(){
+ if(cpRunningState&&(cpRunningState.busy||cpRunningState.pending))return;
+ document.getElementById('cpRunningDefectDialog').close();cpRunningState=null;
+}
+function cpRunningRenderPhotos(){
+ const s=cpRunningState,list=document.getElementById('cpRunningPreviews');list.replaceChildren();
+ if(!s)return;
+ s.photos.forEach((p,i)=>{
+  const wrap=document.createElement('div'),img=document.createElement('img'),b=document.createElement('button');
+  img.src=p.data;img.alt='Defect photo '+(i+1);img.style.cssText='display:block;width:112px;height:78px;object-fit:cover;border-radius:8px';
+  b.type='button';b.className='btn btn-secondary btn-sm';b.textContent='Remove ('+Math.ceil(p.bytes/1024)+' KB)';
+  b.onclick=()=>{if(s.busy||s.pending)return;s.photos.splice(i,1);cpRunningRenderPhotos();cpRunningControls();};
+  wrap.append(img,b);list.append(wrap);
+ });
+}
+async function cpAddRunningPhoto(file){
+ const s=cpRunningState;if(!s||s.busy||s.pending||s.photos.length>=CP_PHOTOS_PER_ITEM)return;
+ s.pending=true;cpRunningControls();const status=document.getElementById('cpRunningStatus');status.textContent='Compressing photo…';
+ try{const p=await cpCompressPhoto(file);if(s===cpRunningState){s.photos.push(p);cpRunningRenderPhotos();status.textContent='Photo attached.';}}
+ catch(e){status.textContent=e.message||'Unable to process photo';}
+ finally{s.pending=false;if(s===cpRunningState)cpRunningControls();}
+}
+async function cpSaveRunningDefect(){
+ const s=cpRunningState;if(!s||s.busy||s.pending)return;
+ const name=document.getElementById('cpRunningName').value.trim(),description=document.getElementById('cpRunningDescription').value.trim(),status=document.getElementById('cpRunningStatus');
+ if(!name||!description){status.textContent='Enter your name and the defect description.';return;}
+ s.busy=true;cpRunningControls();status.textContent='Saving running defect…';
+ const time=firebase.firestore.Timestamp.now(),date=todayISO(),reportedAt=new Date().toISOString();
+ const photos=s.photos.map(p=>({ref:db.collection('defectPhotos').doc(),photo:p}));
+ const refs=photos.map(({ref,photo:p})=>({id:ref.id,bytes:p.bytes,width:p.width,height:p.height}));
+ const counter=db.collection('settings').doc('defectCounter');
+ try{
+  await db.runTransaction(async tx=>{
+   const existing=await tx.get(s.ref);if(existing.exists)return;
+   const snap=await tx.get(counter),next=(Number(snap.exists?snap.data().value:0)||0)+1;
+   tx.set(counter,{value:next});
+   const occurrence={reportedAt,reportedDate:date,reportedBy:name,inspectionRecordId:null,inspectionItemName:'Running defect',condition:description,photoRefs:refs};
+   tx.set(s.ref,{defectId:'DEF-'+String(next).padStart(6,'0'),machineId:s.machine.id,machineName:s.machine.name,itemName:description,inspectionItemName:'Running defect',source:'running',severity:'routine',dateRaised:date,raisedAt:time,status:'open',resolvedDate:null,resolvedAt:null,resolvedBy:null,resolutionRecordId:null,reportCount:1,firstReportedAt:time,firstReportedAtClient:reportedAt,firstReportedBy:name,lastReportedAt:time,lastReportedAtClient:reportedAt,lastReportedDate:date,lastReportedBy:name,lastInspectionId:null,lastObservedCondition:description,photoRefs:refs,repeatReports:[occurrence],updatedAt:time});
+   for(const {ref,photo:p} of photos)tx.set(ref,{defectRefId:s.ref.id,machineId:s.machine.id,itemName:description,reportedBy:name,createdAt:time,contentType:'image/jpeg',bytes:p.bytes,width:p.width,height:p.height,data:p.data});
+  });
+  s.busy=false;cpCloseRunningDefect();toast('Running defect logged');
+ }catch(e){console.error('Running defect save failed',e);s.busy=false;cpRunningControls();status.textContent='Could not save running defect. Check connection and retry.';}
+}
+function cpOpenLinkedDefect(){
+ const url=new URL(window.location.href),id=url.searchParams.get('defect');if(!id)return;
+ url.searchParams.delete('defect');history.replaceState(null,'',url.href);
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(id))return toast('Invalid defect link');
+ const d=defects.find(x=>x.id===id&&x.status==='open');
+ if(!d){showScreen('defect-select');return toast('Defect is no longer outstanding or unavailable');}
+ openDefectForm(id);
+}
 function cpStartApplication(){
  try{cpPartsInit();}catch(e){console.error('Parts initialization failed',e);toast('Parts ordering failed to initialize: '+e.message);}
+ const dialog=document.getElementById('cpRunningDefectDialog');
+ dialog.addEventListener('cancel',e=>{e.preventDefault();cpCloseRunningDefect();});
+ document.getElementById('cpRunningPhotoInput').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';if(file)cpAddRunningPhoto(file);});
  initFirestoreListeners();renderSheetsStatus();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cpStartApplication,{once:true});else cpStartApplication();

@@ -1,4 +1,4 @@
-/* Read-only asset display, launched from the existing Back Office PIN gate. */
+/* Live asset display, launched from the existing Back Office PIN gate. Defect rows link to the existing resolution form. */
 (function () {
   'use strict';
   const h = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,15 +110,30 @@
       return '<tr><td><strong>'+h(asset)+'</strong><div class="as-job-meta">'+h([p.jobId,p.engineerName].filter(Boolean).join(' · '))+'</div></td><td>'+lines.map(l=>'<div class="as-request-line">'+h(l.partName||'Part')+(Number(l.quantity)>0?' × '+h(l.quantity):'')+(l.partNumber?' <small>('+h(l.partNumber)+')</small>':'')+'</div>').join('')+'</td><td><span class="as-badge '+status[1]+'">'+h(status[0])+'</span></td><td>'+h(p.supplierName||'Pending')+'</td><td>'+date(p.createdAt)+'<div class="as-job-meta">'+date(p.receivedAt||p.updatedAt)+'</div></td></tr>';
     }).join('')+'</tbody></table>'+(sorted.length?'':'<div class="as-empty">No matching parts requests.</div>');
   }
-  function shell(popout) {
-    return '<div class="as-canvas" data-as-canvas><div class="as-head"><div><div class="as-eyebrow">CheckPlant / KCM Waste Management</div><h2>Asset Status</h2></div><div class="as-clock"><strong data-as-time>--:--:--</strong><span data-as-date></span></div></div><div class="as-controls"><button type="button" data-as-mode="assets" aria-pressed="true">Assets</button><button type="button" data-as-mode="jobs" aria-pressed="false">Jobs</button><button type="button" data-as-mode="parts" aria-pressed="false">Parts Requests</button><button type="button" data-as-fullscreen>Full screen</button>' + (popout ? '' : '<button type="button" data-as-popout>Pop out to another screen</button>') + '</div><p class="as-message" data-as-message role="status"></p><div class="as-stats" data-as-stats></div><div class="as-sync" data-as-sync data-state="warning" role="status"><span class="as-dot"></span><span data-as-sync-text>Loading asset status…</span></div><div class="as-content"><section class="as-assets-panel"><h3>All assets</h3><div class="as-grid" data-as-grid><div class="as-empty">Loading all assets…</div></div></section><aside class="as-jobs-panel"><h3>Current &amp; outstanding jobs</h3><div data-as-jobs></div></aside><section class="as-requests-panel"><h3>Parts request status</h3><div class="as-controls as-request-filters"><button type="button" data-as-part-filter="open" aria-pressed="true">Outstanding</button><button type="button" data-as-part-filter="requested" aria-pressed="false">Requested</button><button type="button" data-as-part-filter="ordered" aria-pressed="false">On order</button><button type="button" data-as-part-filter="received" aria-pressed="false">Received</button><button type="button" data-as-part-filter="cancelled" aria-pressed="false">Cancelled</button><button type="button" data-as-part-filter="all" aria-pressed="false">All</button></div><div data-as-requests></div></section></div><div class="as-footer"><span data-as-count>All assets</span><span>Live jobs: in progress, paused, assigned and planned · Amber: due within 50 hours · Red: due / overdue · Check hours: invalid reading</span></div></div>';
+  function openDefects(defects) {
+    return defects.filter(d=>d.status==='open').slice().sort((a,b)=>
+      String(a.machineName||a.machineId||'').localeCompare(String(b.machineName||b.machineId||''),'en-GB',{numeric:true}) ||
+      noteTime(a.raisedAt||a.dateRaised)-noteTime(b.raisedAt||b.dateRaised));
   }
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { buildRows, table, shell, jobList, eligibleJobs, tvLayout, serviceAlert, requestRows }; return; }
+  function defectRows(defects, machines=[], indexURL='index.html') {
+    const names=new Map(machines.map(m=>[m.id,m.name]));
+    const rows=openDefects(defects);
+    return rows.length ? '<table aria-label="Outstanding defects"><colgroup><col style="width:25%"><col style="width:75%"></colgroup><thead><tr><th>Machine ID</th><th>Defect description</th></tr></thead><tbody>'+rows.map(d=>{
+      const condition=String(d.lastObservedCondition||'').trim();
+      const description=condition&&condition!=='Marked Defect during routine check'?condition:(d.itemName||d.inspectionItemName||'No description recorded');
+      const url=indexURL+'?defect='+encodeURIComponent(d.id);
+      return '<tr><td><strong>'+h(names.get(d.machineId)||d.machineName||d.machineId||'Unknown machine')+'</strong></td><td><a class="as-defect-link" href="'+h(url)+'" target="_blank" rel="noopener" title="Open defect resolution">'+h(description)+'</a></td></tr>';
+    }).join('')+'</tbody></table>' : '<div class="as-empty">No outstanding defects.</div>';
+  }
+  function shell(popout) {
+    return '<div class="as-canvas" data-as-canvas><div class="as-head"><div><div class="as-eyebrow">CheckPlant / KCM Waste Management</div><h2>Asset Status</h2></div><div class="as-clock"><strong data-as-time>--:--:--</strong><span data-as-date></span></div></div><div class="as-controls"><button type="button" data-as-mode="assets" aria-pressed="true">Assets</button><button type="button" data-as-mode="jobs" aria-pressed="false">Jobs</button><button type="button" data-as-mode="parts" aria-pressed="false">Parts Requests</button><button type="button" data-as-mode="defects" aria-pressed="false">Defects</button><button type="button" data-as-fullscreen>Full screen</button>' + (popout ? '' : '<button type="button" data-as-popout>Pop out to another screen</button>') + '</div><p class="as-message" data-as-message role="status"></p><div class="as-stats" data-as-stats></div><div class="as-sync" data-as-sync data-state="warning" role="status"><span class="as-dot"></span><span data-as-sync-text>Loading asset status…</span></div><div class="as-content"><section class="as-assets-panel"><h3>All assets</h3><div class="as-grid" data-as-grid><div class="as-empty">Loading all assets…</div></div></section><aside class="as-jobs-panel"><h3>Current &amp; outstanding jobs</h3><div data-as-jobs></div></aside><section class="as-requests-panel"><h3>Parts request status</h3><div class="as-controls as-request-filters"><button type="button" data-as-part-filter="open" aria-pressed="true">Outstanding</button><button type="button" data-as-part-filter="requested" aria-pressed="false">Requested</button><button type="button" data-as-part-filter="ordered" aria-pressed="false">On order</button><button type="button" data-as-part-filter="received" aria-pressed="false">Received</button><button type="button" data-as-part-filter="cancelled" aria-pressed="false">Cancelled</button><button type="button" data-as-part-filter="all" aria-pressed="false">All</button></div><div data-as-requests></div></section><section class="as-defects-panel"><h3>Outstanding defects</h3><div data-as-defects></div></section></div><div class="as-footer"><span data-as-count>All assets</span><span>Live jobs: in progress, paused, assigned and planned · Amber: due within 50 hours · Red: due / overdue · Check hours: invalid reading</span></div></div>';
+  }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { buildRows, table, shell, jobList, eligibleJobs, tvLayout, serviceAlert, requestRows, defectRows, openDefects }; return; }
   function installDisplay(root, displayWindow) {
     let timer, lastFitKey = '';
     const full = root.querySelector('[data-as-fullscreen]');
     let mode = 'assets';
-    try { const saved=displayWindow.localStorage.getItem('checkplantAssetDisplayMode'); if (['assets','jobs','parts'].includes(saved)) mode=saved; } catch (_) {}
+    try { const saved=displayWindow.localStorage.getItem('checkplantAssetDisplayMode'); if (['assets','jobs','parts','defects'].includes(saved)) mode=saved; } catch (_) {}
     root.dataset.mode = mode;
     root.dataset.partFilter='open';
     root.querySelectorAll('[data-as-part-filter]').forEach(button=>button.addEventListener('click',()=>{root.dataset.partFilter=button.dataset.asPartFilter;root.querySelectorAll('[data-as-part-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));root.dispatchEvent(new displayWindow.Event('asset-layout'));}));
@@ -202,9 +217,9 @@
   }
   const standalone = document.querySelector('[data-asset-display]');
   let root, popup = null, access, database, started = false, subscriptions = [];
-  let data = { machines: [], liveJobs: [], services: [], partRequests: [] }, loaded = new Set(), cached = new Set(), failed = new Set();
+  let data = { machines: [], liveJobs: [], services: [], partRequests: [], defects: [] }, loaded = new Set(), cached = new Set(), failed = new Set();
   const scriptURL = document.currentScript.src;
-  const cssURL = new URL('asset-status.css?v=20261126-requests', scriptURL).href;
+  const cssURL = new URL('asset-status.css?v=20261215-defects', scriptURL).href;
   function paint(target, rows) {
     target.dataset.layoutRevision = String((Number(target.dataset.layoutRevision) || 0) + 1);
     const stats = [
@@ -213,7 +228,7 @@
       [eligibleJobs(data.liveJobs).filter(j=>j.status==='active').length, 'Jobs in progress', 'blue'],
       [eligibleJobs(data.liveJobs).filter(j=>j.status!=='active').length, 'Outstanding jobs', 'warning']
     ];
-    const displayStats=target.dataset.mode==='parts' ? ['requested','ordered','received','cancelled'].map(k=>[data.partRequests.filter(p=>p.status===k).length,requestStates[k][0],requestStates[k][1]]) : stats;
+    const displayStats=target.dataset.mode==='defects' ? [[openDefects(data.defects).length,'Outstanding defects','warning']] : target.dataset.mode==='parts' ? ['requested','ordered','received','cancelled'].map(k=>[data.partRequests.filter(p=>p.status===k).length,requestStates[k][0],requestStates[k][1]]) : stats;
     target.querySelector('[data-as-stats]').innerHTML=displayStats.map(([n,label,cls])=>'<div class="as-stat '+cls+'"><strong>'+n+'</strong><span>'+label+'</span></div>').join('');
     const wall = target.classList.contains('as-wall'), view = target.ownerDocument.defaultView;
     const plan = tvLayout(rows.length, eligibleJobs(data.liveJobs).length, view.innerWidth, view.innerHeight, target.dataset.mode);
@@ -228,10 +243,11 @@
     const expandedNotes = new Set(Array.from(target.querySelectorAll('[data-note-history][open]')).map(detail => detail.getAttribute('data-note-history')));
     target.querySelector('[data-as-jobs]').innerHTML = jobList(rows, data.liveJobs, expandedNotes, data.partRequests);
     target.querySelector('[data-as-requests]').innerHTML = loaded.has('partRequests') ? requestRows(data.partRequests,target.dataset.partFilter||'open') : '<div class="as-empty">'+(failed.has('partRequests')?'Parts requests unavailable.':'Loading parts requests…')+'</div>';
-    target.querySelector('[data-as-count]').textContent = target.dataset.mode==='parts' ? data.partRequests.length+' total parts requests · Live status' : 'Showing all ' + rows.length + ' assets · No pagination';
+    target.querySelector('[data-as-defects]').innerHTML = loaded.has('defects') ? defectRows(data.defects,data.machines,new URL('index.html',scriptURL).href) : '<div class="as-empty">'+(failed.has('defects')?'Defects unavailable.':'Loading defects…')+'</div>';
+    target.querySelector('[data-as-count]').textContent = target.dataset.mode==='defects' ? openDefects(data.defects).length+' outstanding defects · Select description to open resolution' : target.dataset.mode==='parts' ? data.partRequests.length+' total parts requests · Live status' : 'Showing all ' + rows.length + ' assets · No pagination';
     const live = loaded.size === Object.keys(data).length && !cached.size && !failed.size && navigator.onLine;
     target.dataset.live = String(live);
-    target.dataset.connection = failed.size ? 'Updates unavailable for ' + [...failed].join(', ') + ' — showing last received data. Reopen Asset Status to retry.' : !navigator.onLine ? 'Offline — showing last received data' : loaded.size < Object.keys(data).length ? 'Loading assets, jobs, parts and service history…' : cached.size ? 'Cached data — waiting for a live connection' : 'Live updates · Assets, jobs, parts and service history synced';
+    target.dataset.connection = failed.size ? 'Updates unavailable for ' + [...failed].join(', ') + ' — showing last received data. Reopen Asset Status to retry.' : !navigator.onLine ? 'Offline — showing last received data' : loaded.size < Object.keys(data).length ? 'Loading assets, jobs, parts, defects and service history…' : cached.size ? 'Cached data — waiting for a live connection' : 'Live updates · Assets, jobs, parts, defects and service history synced';
   }
   function render() {
     if (!root) return;
@@ -254,7 +270,7 @@
     subscriptions.forEach(stop => stop()); subscriptions = [];
     started = true; loaded.clear(); cached.clear(); failed.clear();
     Object.keys(data).forEach(name => {
-      const query = name === 'services' ? database.collection('records').where('type', '==', 'service') : database.collection(name);
+      const query = name === 'services' ? database.collection('records').where('type', '==', 'service') : name === 'defects' ? database.collection('defects').where('status','==','open') : database.collection(name);
       subscriptions.push(query.onSnapshot({ includeMetadataChanges: true }, snapshot => {
       data[name] = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })); loaded.add(name); failed.delete(name);
       if (snapshot.metadata.fromCache) cached.add(name); else cached.delete(name);
