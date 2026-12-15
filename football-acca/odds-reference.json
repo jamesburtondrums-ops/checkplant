@@ -1,79 +1,8 @@
 {
-  "asOf": "2026-12-13",
+  "asOf": "2026-12-15",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
-  "matches": [
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-13",
-      "home": "Arsenal",
-      "away": "Bournemouth",
-      "homeP": 0.594,
-      "drawP": 0.2329,
-      "awayP": 0.1732,
-      "overround": 0.0656
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-13",
-      "home": "Brighton",
-      "away": "Everton",
-      "homeP": 0.556,
-      "drawP": 0.2397,
-      "awayP": 0.2043,
-      "overround": 0.0642
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-13",
-      "home": "Sunderland",
-      "away": "Nott'm Forest",
-      "homeP": 0.2552,
-      "drawP": 0.3019,
-      "awayP": 0.4429,
-      "overround": 0.065
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-13",
-      "home": "Coventry",
-      "away": "Aston Villa",
-      "homeP": 0.2583,
-      "drawP": 0.2634,
-      "awayP": 0.4784,
-      "overround": 0.0666
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-13",
-      "home": "Crystal Palace",
-      "away": "Man United",
-      "homeP": 0.3046,
-      "drawP": 0.2508,
-      "awayP": 0.4446,
-      "overround": 0.066
-    },
-    {
-      "league": "ENG_1_premier-league",
-      "date": "2026-12-14",
-      "home": "Hull",
-      "away": "Tottenham",
-      "homeP": 0.2077,
-      "drawP": 0.2539,
-      "awayP": 0.5384,
-      "overround": 0.0674
-    },
-    {
-      "league": "ENG_2_championship",
-      "date": "2026-12-13",
-      "home": "Lincoln",
-      "away": "Norwich",
-      "homeP": 0.2786,
-      "drawP": 0.2571,
-      "awayP": 0.4643,
-      "overround": 0.0715
-    }
-  ],
-  "total": 7
+  "matches": [],
+  "total": 0
 }

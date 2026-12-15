@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-13",
+  "asOf": "2026-12-15",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
     "ENG_3_league-one": {
@@ -8,7 +8,7 @@
         "player": "Cameron McGeehan",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "199824"
       },
       "milton keynes dons": {
@@ -16,7 +16,7 @@
         "player": "Aaron Collins",
         "goals": 15,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "212351"
       },
       "doncaster rovers": {
@@ -24,7 +24,7 @@
         "player": "Owen Bailey",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "263123"
       },
       "oxford united": {
@@ -32,7 +32,7 @@
         "player": "Mark Harris",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "68601"
       },
       "peterborough united": {
@@ -40,7 +40,7 @@
         "player": "Harry Leonard",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "345631"
       },
       "notts county": {
@@ -48,7 +48,7 @@
         "player": "Callum Roberts",
         "goals": 3,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "21074"
       }
     },
@@ -58,7 +58,7 @@
         "player": "Harry Anderson",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "208651"
       },
       "port vale": {
@@ -66,7 +66,7 @@
         "player": "George Byers",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-13",
+        "asOf": "2026-12-15",
         "athleteId": "207593"
       }
     }
