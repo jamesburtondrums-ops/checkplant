@@ -230,18 +230,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focu
 <button class="btn btn-secondary" onclick="clearSig('sigPadService')">Clear Signature</button></div>
 <button class="btn btn-primary btn-block" id="completeServiceJobBtn" style="display:none" onclick="completeAndShare('service')">Complete Service</button>
 <p class="progress-note" id="serviceCompleteStatus" style="text-align:center;margin-top:8px"></p></div>
-<div class="screen" id="screen-check-category">
-<button class="back-link" onclick="goHome()">← Back</button>
-<div class="card"><div class="section-title">✅ Select Machine Category</div><div class="cat-grid" id="categoryGrid"></div></div></div>
-<div class="screen" id="screen-check-form">
-<button class="back-link" onclick="cancelTimedCheck()">← Back</button>
-<div class="card"><div class="section-title">Safety Check — <span id="checkCategoryName"></span></div>
-<div class="row"><div><label>Machine <span class="required-star">*</span></label><select id="chkMachineSelect" onchange="onCheckMachineChosen()"><option value="">-- Choose machine --</option></select></div><div><label>Date</label><input type="date" id="chkDate"></div></div>
-<div class="row" style="margin-top:12px"><div><label>Hours <span class="required-star">*</span></label><input type="number" id="chkHours" min="0"></div></div></div>
-<div class="card"><button type="button" class="btn btn-secondary btn-block" onclick="cpOpenRunningDefect()">Log Running Defect</button><p class="progress-note">Report a fault at any time, without completing a safety check.</p></div>
 <dialog id="cpRunningDefectDialog" style="width:calc(100% - 32px);max-width:520px;max-height:90vh;overflow:auto;border:0;border-radius:14px;padding:18px">
 <div class="section-title">Log Running Defect</div>
-<p id="cpRunningMachine" style="font-weight:700"></p>
+<label for="cpRunningMachineSelect">Machine *</label><select id="cpRunningMachineSelect"></select>
 <label for="cpRunningName">Operator name *</label><input id="cpRunningName" type="text" maxlength="120" autocomplete="name">
 <label for="cpRunningDescription">Defect description *</label><textarea id="cpRunningDescription" maxlength="1000" rows="4" placeholder="Describe exactly what is wrong"></textarea>
 <p class="progress-note">If the machine is unsafe, stop using it and follow site safety procedures. Logging a defect does not authorise continued use.</p>
@@ -253,6 +244,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focu
 <button type="button" class="btn btn-primary btn-block" id="cpRunningSave" onclick="cpSaveRunningDefect()">Submit Running Defect</button>
 <button type="button" class="btn btn-secondary btn-block" id="cpRunningCancel" onclick="cpCloseRunningDefect()">Cancel</button>
 </dialog>
+<div class="screen" id="screen-check-category">
+<button class="back-link" onclick="goHome()">← Back</button>
+<div class="card"><button type="button" class="btn btn-primary btn-block" onclick="cpOpenRunningDefect(true)">Log Running Defect</button><p class="progress-note">Report a defect and attach photos without starting a daily safety check.</p><p class="progress-note">Check Mode · 15 December 2026 update</p></div>
+<div class="card"><div class="section-title">✅ Select Machine Category</div><div class="cat-grid" id="categoryGrid"></div></div></div>
+<div class="screen" id="screen-check-form">
+<button class="back-link" onclick="cancelTimedCheck()">← Back</button>
+<div class="card"><div class="section-title">Safety Check — <span id="checkCategoryName"></span></div>
+<div class="row"><div><label>Machine <span class="required-star">*</span></label><select id="chkMachineSelect" onchange="onCheckMachineChosen()"><option value="">-- Choose machine --</option></select></div><div><label>Date</label><input type="date" id="chkDate"></div></div>
+<div class="row" style="margin-top:12px"><div><label>Hours <span class="required-star">*</span></label><input type="number" id="chkHours" min="0"></div></div></div>
+<div class="card"><button type="button" class="btn btn-secondary btn-block" onclick="cpOpenRunningDefect()">Log Running Defect</button><p class="progress-note">Report a fault at any time, without completing a safety check.</p></div>
+
 <div id="checkStartPrompt" class="card" style="display:none;text-align:center;border:2px solid var(--navy)">
 <div class="section-title">Check this machine?</div>
 <p class="progress-note">Starting the check will begin the timer. The timer stops when the completed check is submitted.</p>
@@ -2388,13 +2390,19 @@ async function cpViewDefectPhotos(id){
  for(const [i,r] of refs.entries()){const b=document.createElement('button');b.type='button';b.className='btn btn-secondary btn-block';b.style.marginTop='8px';b.textContent='Load photo '+(i+1)+' ('+Math.ceil((r.bytes||0)/1024)+' KB)';b.onclick=async()=>{b.disabled=true;try{const doc=await db.collection('defectPhotos').doc(r.id).get();const p=doc.data();if(!doc.exists||!p?.data?.startsWith('data:image/jpeg;base64,'))throw Error('Photo unavailable');const image=document.createElement('img');image.src=p.data;image.alt='Defect evidence '+(i+1);image.style.cssText='display:block;width:100%;height:auto;margin:10px 0;border-radius:8px';b.replaceWith(image);}catch(e){b.disabled=false;toast('Unable to load photograph: '+e.message);}};list.appendChild(b);}
 }
 let cpRunningState=null;
-function cpOpenRunningDefect(){
- const m=currentCheckMachine;if(!m)return toast('Select a machine first');
+function cpOpenRunningDefect(chooseMachine=false){
+ const m=chooseMachine?null:currentCheckMachine;
  const dialog=document.getElementById('cpRunningDefectDialog');
  if(dialog.open)return;
- cpRunningState={machine:{id:m.id,name:m.name},photos:[],busy:false,pending:false,ref:db.collection('defects').doc()};
- document.getElementById('cpRunningMachine').textContent=m.name;
- document.getElementById('cpRunningName').value=document.getElementById('chkSignName').value.trim();
+ if(!machines.length&&!m)return toast('Machine list is loading — please try again');
+ const machineSelect=document.getElementById('cpRunningMachineSelect');
+ machineSelect.replaceChildren();
+ const empty=document.createElement('option');empty.value='';empty.textContent='-- Choose machine --';machineSelect.appendChild(empty);
+ const choices=m?[m]:machines.slice().sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),'en-GB',{numeric:true}));
+ for(const asset of choices){const option=document.createElement('option');option.value=asset.id;option.textContent=asset.name||asset.id;machineSelect.appendChild(option);}
+ machineSelect.value=m?m.id:'';machineSelect.disabled=!!m;
+ cpRunningState={machine:m?{id:m.id,name:m.name||m.id}:null,lockedMachine:!!m,photos:[],busy:false,pending:false,ref:db.collection('defects').doc()};
+ document.getElementById('cpRunningName').value=chooseMachine?'':document.getElementById('chkSignName').value.trim();
  document.getElementById('cpRunningDescription').value='';
  document.getElementById('cpRunningStatus').textContent='';
  cpRunningRenderPhotos();cpRunningControls();dialog.showModal();
@@ -2402,6 +2410,7 @@ function cpOpenRunningDefect(){
 function cpRunningControls(){
  const s=cpRunningState;if(!s)return;
  document.getElementById('cpRunningSave').disabled=s.busy||s.pending;
+ document.getElementById('cpRunningMachineSelect').disabled=s.busy||s.pending||s.lockedMachine;
  document.getElementById('cpRunningPhotoBtn').disabled=s.busy||s.pending||s.photos.length>=CP_PHOTOS_PER_ITEM;
  document.getElementById('cpRunningCancel').disabled=s.busy||s.pending;
  document.getElementById('cpRunningName').disabled=s.busy;
@@ -2432,7 +2441,11 @@ async function cpAddRunningPhoto(file){
 async function cpSaveRunningDefect(){
  const s=cpRunningState;if(!s||s.busy||s.pending)return;
  const name=document.getElementById('cpRunningName').value.trim(),description=document.getElementById('cpRunningDescription').value.trim(),status=document.getElementById('cpRunningStatus');
+ const machineId=document.getElementById('cpRunningMachineSelect').value;
+ const m=machines.find(asset=>asset.id===machineId);
+ if(!m||s.lockedMachine&&s.machine.id!==machineId){status.textContent='Choose a valid machine.';return;}
  if(!name||!description){status.textContent='Enter your name and the defect description.';return;}
+ s.machine={id:m.id,name:m.name||m.id};
  s.busy=true;cpRunningControls();status.textContent='Saving running defect…';
  const time=firebase.firestore.Timestamp.now(),date=todayISO(),reportedAt=new Date().toISOString();
  const photos=s.photos.map(p=>({ref:db.collection('defectPhotos').doc(),photo:p}));
