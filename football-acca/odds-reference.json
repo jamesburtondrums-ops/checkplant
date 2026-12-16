@@ -1,8 +1,19 @@
 {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "source": "football-data.co.uk/fixtures.csv",
   "nonLive": true,
   "status": "Fixed-interval snapshot, not live prices",
-  "matches": [],
-  "total": 0
+  "matches": [
+    {
+      "league": "ENG_4_league-two",
+      "date": "2026-12-17",
+      "home": "Crewe",
+      "away": "Salford",
+      "homeP": 0.3139,
+      "drawP": 0.2594,
+      "awayP": 0.4267,
+      "overround": 0.0799
+    }
+  ],
+  "total": 1
 }

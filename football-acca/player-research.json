@@ -1,73 +1,23 @@
 {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
-    "ENG_3_league-one": {
-      "barnsley": {
-        "team": "Barnsley",
-        "player": "Cameron McGeehan",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "199824"
-      },
-      "milton keynes dons": {
-        "team": "Milton Keynes Dons",
-        "player": "Aaron Collins",
-        "goals": 15,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "212351"
-      },
-      "doncaster rovers": {
-        "team": "Doncaster Rovers",
-        "player": "Owen Bailey",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "263123"
-      },
-      "oxford united": {
-        "team": "Oxford United",
-        "player": "Mark Harris",
+    "ENG_2_championship": {
+      "west bromwich albion": {
+        "team": "West Bromwich Albion",
+        "player": "Aune Heggebo",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "68601"
+        "asOf": "2026-12-16",
+        "athleteId": "272749"
       },
-      "peterborough united": {
-        "team": "Peterborough United",
-        "player": "Harry Leonard",
+      "sheffield united": {
+        "team": "Sheffield United",
+        "player": "Patrick Bamford",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "345631"
-      },
-      "notts county": {
-        "team": "Notts County",
-        "player": "Callum Roberts",
-        "goals": 3,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "21074"
-      }
-    },
-    "ENG_4_league-two": {
-      "colchester united": {
-        "team": "Colchester United",
-        "player": "Harry Anderson",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "208651"
-      },
-      "port vale": {
-        "team": "Port Vale",
-        "player": "George Byers",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-15",
-        "athleteId": "207593"
+        "asOf": "2026-12-16",
+        "athleteId": "167114"
       }
     }
   }
