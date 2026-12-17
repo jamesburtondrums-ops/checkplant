@@ -162,3 +162,246 @@ function allFixtures(){
  });
  return out;
 }
+
+function clubNewsHtml(club,code){
+ const n=statusInfo(club);
+ if(code==='E0'&&n.fresh&&n.players.length){
+  return '<div class="detailpanel"><h4>FPL availability flags · '+esc(club)+'</h4>'+
+   n.players.slice(0,8).map(p=>'<p>'+esc(p.player)+' · '+esc(p.news||p.status)+(p.chance===null?'':' · '+p.chance+'% FPL next-match chance')+'</p>').join('')+
+   '<p class="muted">FPL updated '+esc(n.date?.slice(0,16)||'unknown')+'. Player status is not team-sheet confirmation.</p></div>';
+ }
+ if(code==='E0'&&n.fresh)return '<div class="detailpanel"><h4>'+esc(club)+'</h4><p>No non-available FPL flags detected in the latest snapshot. This is not proof of full fitness.</p></div>';
+ return '<div class="detailpanel"><h4>'+esc(club)+' · unverified availability</h4><p>Club news and a confirmed matchday squad are still required. No automatic injury adjustment applied.</p></div>';
+}
+function matchDetails(m){
+ const x=m.model,p=x.p,hom=stats(m.h,m.history),away=stats(m.a,m.history);
+ const hh=m.history.filter(r=>(canon(r.h)===canon(m.h)&&canon(r.a)===canon(m.a))||(canon(r.h)===canon(m.a)&&canon(r.a)===canon(m.h))).slice(-5).reverse();
+ const homeRecent=gamesOf(m.history,m.h).slice(-6).reverse(),awayRecent=gamesOf(m.history,m.a).slice(-6).reverse();
+ function recentView(team,rs){
+  return rs.map(z=>{const win=canon(z.h)===canon(team);return '<p>'+esc(dateLabel(z.d))+' · '+esc(z.h)+' <b>'+z.hg+'–'+z.ag+'</b> '+esc(z.a)+(asNum(z.hxg)!==null?' · xG '+fmt(z.hxg,2)+'–'+fmt(z.axg,2):'')+'</p>'}).join('')||'<p>No verified league results yet</p>';
+ }
+ const standings='<div class="detailpanel"><h4>Position &amp; venue strength</h4>'+
+  '<p>'+esc(m.h)+' #'+(m.ev.hRank||'—')+'/'+m.ev.tableSize+' · home PPG '+fmt(x.home.ppg,2)+' (W'+x.home.w+' D'+x.home.d+' L'+x.home.l+')</p>'+
+  '<p>'+esc(m.a)+' #'+(m.ev.aRank||'—')+'/'+m.ev.tableSize+' · away PPG '+fmt(x.away.ppg,2)+' (W'+x.away.w+' D'+x.away.d+' L'+x.away.l+')</p>'+
+  '<p>Expected goals proxy: '+fmt(x.lh,2)+'–'+fmt(x.la,2)+'. Season xG data coverage '+x.xgCoverage+' per venue (minimum side).</p></div>';
+ const history='<div class="detailpanel"><h4>Previous meetings · current league archive</h4>'+
+   (hh.length?hh.map(v=>'<p>'+esc(v.d)+' · '+esc(v.h)+' '+v.hg+'–'+v.ag+' '+esc(v.a)+'</p>').join(''):'<p>No current-season head-to-head in the archive</p>')+
+   '<p class="muted">Head-to-head is context only; not directly fitted into probabilities.</p></div>';
+ const rationale='<div class="detailpanel"><h4>Evidence confidence '+m.ev.score+'/100</h4><p>'+esc(m.ev.grade)+'. Team samples: '+hom.n+' / '+away.n+' matches. Home venue: '+x.home.n+', away venue: '+x.away.n+'.</p>'+
+   '<p>Home last six: '+x.homeLast.pts+' pts, xG diff '+fmt(x.homeLast.xgd,2)+'. Away last six: '+x.awayLast.pts+' pts, xG diff '+fmt(x.awayLast.xgd,2)+'.</p>'+
+   '<p class="warning">An evidence score is NOT a '+m.ev.score+'% chance of winning. Lineups are not verified.</p></div>';
+ return '<div class="detailgrid">'+standings+rationale+
+  '<div class="detailpanel"><h4>Recent '+esc(m.h)+' results</h4>'+recentView(m.h,homeRecent)+'</div>'+
+  '<div class="detailpanel"><h4>Recent '+esc(m.a)+' results</h4>'+recentView(m.a,awayRecent)+'</div>'+
+  history+clubNewsHtml(m.h,m.code)+clubNewsHtml(m.a,m.code)+'</div>';
+}
+function renderFixtures(){
+ const arr=allFixtures();el('countFixtures').textContent=arr.length.toLocaleString('en-GB');
+ el('fixturesNote').textContent=arr.length+' modelled matches · separate probability from research evidence';
+ if(!arr.length){el('fixtureCards').innerHTML='<div class="empty"><b>No eligible fixtures in this filter</b>Try the next 28 days or another competition. The results archive is not itself a fixture schedule.</div>';return}
+ el('fixtureCards').innerHTML=arr.slice(0,120).map((m,i)=>{
+  const p=m.model.p,side=p.HB>=p.AB?'home':'away',fav=side==='home'?m.h:m.a;
+  const tableNote='Table #'+(m.ev.hRank||'—')+' / #'+(m.ev.aRank||'—');
+  const mark=m.ev.score>=66?'':' low';
+  const bet=(label,key,t)=>'<div class="angle '+(key===side?'top':'')+'"><label>'+esc(label)+'</label><strong>'+percent(t)+'</strong><small>Model fair odds '+fmt(t>0?1/t:null,2)+'</small></div>';
+  return '<article class="match"><div class="matchhead"><div class="meta">'+esc(LEAGUES[m.code])+' · '+esc(dateLabel(m.d))+'</div><div class="chip">PRE-MATCH · '+esc(m.code)+'</div></div>'+
+   '<div class="teamnames">'+esc(m.h)+' <span>v</span> '+esc(m.a)+'</div>'+
+   '<div class="stats"><span>Home win <b>'+percent(p.H)+'</b></span><span>Away win <b>'+percent(p.A)+'</b></span><span>BTTS <b>'+percent(p.B)+'</b></span><span>'+tableNote+'</span></div>'+
+   '<div class="options">'+bet(m.h+' win + BTTS','home',p.HB)+bet(m.a+' win + BTTS','away',p.AB)+'</div>'+
+   '<div class="evidence"><span class="level'+mark+'">'+m.ev.score+'/100 evidence · '+esc(m.ev.grade)+'</span><button class="btn" data-details="'+i+'" type="button">Research detail</button></div>'+
+   '<div class="moredetail" id="detail-'+i+'"></div></article>';
+ }).join('');
+ el('fixtureCards').querySelectorAll('[data-details]').forEach(btn=>btn.onclick=()=>{
+  const i=Number(btn.dataset.details),target=el('detail-'+i);
+  if(!target.dataset.ready){target.innerHTML=matchDetails(arr[i]);target.dataset.ready='true'}
+  const opened=target.classList.toggle('open');btn.textContent=opened?'Hide analysis':'Research detail';
+ });
+}
+function displayedCodes(){const v=el('league').value;return v==='all'?Object.keys(LEAGUES):[v]}
+function matchesInView(){
+ const search=canon(el('search').value),rows=[];
+ for(const code of displayedCodes())for(const m of currentRows(code))if(!search||canon(m.h).includes(search)||canon(m.a).includes(search))rows.push({...m,code});
+ return rows.sort((a,b)=>b.d.localeCompare(a.d)||a.h.localeCompare(b.h));
+}
+function renderStandings(){
+ const search=canon(el('search').value),out=[];
+ for(const code of displayedCodes()){
+  const all=currentRows(code),table=leagueTable(code,all);
+  for(const t of table){
+   if(search&&!t.team.includes(search))continue;
+   const home=stats(t.name,all,'home'),away=stats(t.name,all,'away');
+   out.push('<tr><td class="pos">'+t.rank+'</td><td>'+esc(t.name)+(displayedCodes().length>1?' <small class="muted">('+esc(code)+')</small>':'')+
+    '</td><td>'+t.n+'</td><td>'+t.w+'</td><td>'+t.d+'</td><td>'+t.l+'</td><td>'+t.gf+'</td><td>'+t.ga+
+    '</td><td>'+t.gd+'</td><td class="score">'+t.pts+'</td><td>'+fmt(t.xgd,1)+'</td><td>'+fmt(home.ppg,2)+'</td><td>'+fmt(away.ppg,2)+'</td></tr>');
+  }
+ }
+ el('standings').innerHTML=out.join('')||'<tr><td colspan="13">No teams match the filter.</td></tr>';
+}
+function renderResults(){
+ const rows=matchesInView().slice(0,160);
+ el('results').innerHTML=rows.map(m=>'<tr><td>'+esc(dateLabel(m.d))+'</td><td>'+esc(LEAGUES[m.code])+'</td><td>'+esc(m.h)+
+  '</td><td class="score">'+m.hg+'–'+m.ag+'</td><td>'+esc(m.a)+'</td><td>'+
+  fmt(asNum(m.hxg),2)+'–'+fmt(asNum(m.axg),2)+'</td><td>'+fmt(asNum(m.hst),0)+'–'+fmt(asNum(m.ast),0)+
+  '</td><td>'+((m.closing||[]).every(Number.isFinite)?m.closing.map(v=>fmt(v,2)).join(' / '):'Not supplied')+'</td></tr>').join('')||'<tr><td colspan="8">No results yet.</td></tr>';
+}
+function renderTeams(){
+ let html='',search=canon(el('search').value);
+ for(const code of displayedCodes()){
+  const rows=currentRows(code),table=leagueTable(code,rows);
+  for(const team of table){
+   if(search&&!team.team.includes(search))continue;
+   const h=stats(team.name,rows,'home'),a=stats(team.name,rows,'away'),last=gamesOf(rows,team.name).slice(-6),s=stats(team.name,last);
+   html+='<article class="match"><div class="meta">'+esc(LEAGUES[code])+' · #'+team.rank+' of '+table.length+'</div><div class="teamnames">'+esc(team.name)+'</div>'+
+    '<div class="stats"><span>Last 6: <b>'+s.pts+'/18 pts</b></span><span>BTTS: <b>'+percent(team.n?(h.btts+a.btts)/team.n:0)+'</b></span><span>xGD: <b>'+fmt(team.xgd,2)+'</b></span></div>'+
+    '<div class="detailgrid"><div class="detailpanel"><h4>Home</h4><p>'+h.n+' games · '+h.w+'W '+h.d+'D '+h.l+'L</p><p>Goals '+h.gf+'–'+h.ga+' · xG '+fmt(h.xgf,1)+'–'+fmt(h.xga,1)+'</p><p>Home PPG '+fmt(h.ppg,2)+'</p></div>'+
+    '<div class="detailpanel"><h4>Away</h4><p>'+a.n+' games · '+a.w+'W '+a.d+'D '+a.l+'L</p><p>Goals '+a.gf+'–'+a.ga+' · xG '+fmt(a.xgf,1)+'–'+fmt(a.xga,1)+'</p><p>Away PPG '+fmt(a.ppg,2)+'</p></div></div>'+
+    '<div class="evidence"><span class="sub">Last 6: GF '+s.gf+' / GA '+s.ga+' · xGD '+fmt(s.xgd,1)+'</span><button class="btn" type="button" data-team="'+esc(team.name)+'">Focus team</button></div></article>';
+  }
+ }
+ el('teamProfiles').innerHTML=html||'<div class="empty">No clubs match this filter.</div>';
+ el('teamProfiles').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{el('search').value=b.dataset.team;draw()});
+}
+function renderNews(){
+ const n=app.news||{}, search=canon(el('search').value),league=el('league').value;
+ el('newsTime').textContent=n.asOf?'News feed '+dateLabel(n.asOf.slice(0,10))+' · FPL updated '+dateLabel(n.fplAsOf?.slice(0,10)):'Latest verified source snapshot unavailable';
+ const items=[];
+ for(const [club,players] of Object.entries(n.availability||{})){
+  if(league!=='all'&&league!=='E0')continue;
+  if(search&&!canon(club).includes(search))continue;
+  for(const p of players){
+   items.push('<div class="injury"><div><span class="name">'+esc(p.player)+'</span><span class="muted"> · '+esc(club)+' · '+esc(p.position||'')+'</span>'+
+    '<div class="sub">'+esc(p.news||'FPL availability flag; no diagnosis supplied')+'</div></div><span class="status">'+(p.chance!==null&&p.chance!==undefined?p.chance+'% FPL next-round chance':esc(p.status))+'</span></div>');
+  }
+ }
+ el('injuryList').innerHTML=items.length?items.slice(0,160).join(''):'<div class="empty">No matching FPL availability flags. EFL player statuses require dated independent reports.</div>';
+ const links=(n.articles||[]).filter(a=>!search||canon(a.title).includes(search));
+ el('newsList').innerHTML=links.length?links.slice(0,45).map(a=>'<div class="newsrow"><h4>'+esc(a.title)+'</h4><small>'+esc(a.published?.slice(0,16).replace('T',' ')||'Unstamped')+' UTC · unverified headline</small><p>'+esc(a.topic||'Football news')+'</p><a href="'+esc(safeUrl(a.url))+'" target="_blank" rel="noopener noreferrer">Read sourced article</a></div>').join(''):'<div class="empty">No matching recent news headlines. Use the linked official club and injury sources; do not infer a fit squad.</div>';
+}
+function runValidation(){
+ const markets=['H','A','B','HB','AB'],scores=Object.fromEntries(markets.map(k=>[k,{n:0,b:0,base:0,seen:0}]));
+ for(const code of displayedCodes()){
+  const all=currentRows(code).sort((a,b)=>a.d.localeCompare(b.d));
+  for(const m of all){
+   const past=all.filter(z=>z.d<m.d),h=stats(m.h,past),a=stats(m.a,past);
+   if(h.n<5||a.n<5||past.length<45)continue;
+   const predicted=forecast(code,m.h,m.a,past);if(!predicted)continue;
+   const outcomes={H:Number(m.hg>m.ag),A:Number(m.hg<m.ag),B:Number(m.hg>0&&m.ag>0),
+    HB:Number(m.hg>m.ag&&m.ag>0),AB:Number(m.ag>m.hg&&m.hg>0)};
+   const frequency={H:past.filter(x=>x.hg>x.ag).length/past.length,A:past.filter(x=>x.hg<x.ag).length/past.length,
+    B:past.filter(x=>x.hg>0&&x.ag>0).length/past.length,HB:past.filter(x=>x.hg>x.ag&&x.ag>0).length/past.length,
+    AB:past.filter(x=>x.ag>x.hg&&x.hg>0).length/past.length};
+   for(const k of markets){const y=outcomes[k],s=scores[k];s.n++;s.b+=(predicted.p[k]-y)**2;s.base+=(frequency[k]-y)**2;s.seen+=y}
+  }
+ }
+ const sample=scores.H.n;
+ if(!sample){el('validation').innerHTML='<div class="empty">Not enough completed historical matches for a chronological test.</div>';return}
+ let body='<p>Walk-forward matches tested: <b>'+sample+'</b>. Lower Brier score is better. Market odds and team news were NOT used as predictive inputs.</p>';
+ body+='<div class="tableScroll"><table class="table"><thead><tr><th>Market</th><th>Model Brier</th><th>Constant-rate baseline</th><th>Result</th><th>Actual rate</th></tr></thead><tbody>';
+ const labels={H:'Home win',A:'Away win',B:'Both score',HB:'Home win + BTTS',AB:'Away win + BTTS'};
+ for(const k of markets){const s=scores[k],model=s.b/s.n,base=s.base/s.n;body+='<tr><td>'+labels[k]+'</td><td>'+fmt(model,4)+'</td><td>'+fmt(base,4)+'</td><td class="'+(model<base?'good':'negative')+'">'+(model<base?'Improved':'No improvement')+'</td><td>'+percent(s.seen/s.n)+'</td></tr>'}
+ body+='</tbody></table></div><p class="warning">A lower Brier score does not establish profitable betting. There is no current bet-price feed, no live lineups and no verified out-of-sample value edge. Avoid using historical closing odds as if they were available before kick-off.</p>';
+ el('validation').innerHTML=body;
+}
+function draw(){
+ if(!app.ready)return;
+ renderTop();
+ const tab=app.tab;
+ if(tab==='fixtures')renderFixtures();
+ if(tab==='table')renderStandings();
+ if(tab==='results')renderResults();
+ if(tab==='teams')renderTeams();
+ if(tab==='news')renderNews();
+}
+function renderTop(){
+ let all=[],clubSet=new Set();
+ for(const code of Object.keys(LEAGUES))for(const x of currentRows(code)){all.push(x);clubSet.add(code+'|'+canon(x.h));clubSet.add(code+'|'+canon(x.a))}
+ el('countMatches').textContent=all.length.toLocaleString('en-GB');el('countTeams').textContent=clubSet.size;
+ const maxD=all.reduce((v,m)=>m.d>v?m.d:v,'');el('lastResults').textContent=maxD?dateLabel(maxD):'—';el('updateDetail').textContent=app.archive?.source||'Source pending';
+}
+function switchTab(tab){
+ app.tab=tab;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ document.querySelectorAll('.tab').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));
+ draw();
+}
+function parseCSV(text){
+ const records=[];let row=[],value='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){value+='"';i++}else quoted=!quoted}
+  else if(c===','&&!quoted){row.push(value);value=''}
+  else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value);value='';if(row.some(x=>x!==''))records.push(row);row=[]}
+  else value+=c;
+ }
+ if(row.length||value){row.push(value);records.push(row)}
+ return records;
+}
+function importCsv(text,code){
+ const records=parseCSV(text.replace(/^\uFEFF/,''));if(!records.length)throw Error('Empty CSV');
+ const headers=records.shift(),ix=k=>headers.indexOf(k);
+ const req=['Div','Date','HomeTeam','AwayTeam','FTHG','FTAG'];
+ if(req.some(x=>ix(x)<0))throw Error('File missing Football-Data columns');
+ function field(x,k){return x[ix(k)]}
+ const rows=[];
+ for(const x of records){
+  if(field(x,'Div')!==code)continue;
+  const d=field(x,'Date')?.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+  if(!d)continue;
+  const date=d[3]+'-'+d[2]+'-'+d[1],h=asNum(field(x,'FTHG')),a=asNum(field(x,'FTAG'));
+  if(h===null||a===null)continue;
+  const m={d:date,h:field(x,'HomeTeam'),a:field(x,'AwayTeam'),hg:h,ag:a};
+  for(const [t,k] of [['hxg','HxG'],['axg','AxG'],['hs','HS'],['as','AS'],['hst','HST'],['ast','AST'],['hc','HC'],['ac','AC'],['hy','HY'],['ay','AY'],['hr','HR'],['ar','AR'],['hth','HTHG'],['hta','HTAG']])m[t]=asNum(field(x,k));
+  m.odds=['AvgH','AvgD','AvgA'].map(k=>asNum(field(x,k)));m.closing=['AvgCH','AvgCD','AvgCA'].map(k=>asNum(field(x,k)));
+  rows.push(m);
+ }
+ if(rows.length<25)throw Error(code+' has too few completed matches');
+ rows.sort((a,b)=>a.d.localeCompare(b.d));
+ return{name:LEAGUES[code],matches:rows,count:rows.length,latest:rows[rows.length-1].d};
+}
+async function uploadFiles(){
+ const files=[...el('importCSV').files];if(!files.length){el('importStatus').textContent='Select your E0–E3 CSVs first';return}
+ try{
+  const base=JSON.parse(JSON.stringify(app.archive||{leagues:{}}));base.leagues=base.leagues||{};
+  let done=[];
+  for(const file of files){
+   const m=file.name.toUpperCase().match(/^(E[0-3])\.CSV$/);if(!m)continue;
+   const code=m[1];const parsed=importCsv(await file.text(),code);
+   const old=base.leagues[code];if(!old||parsed.latest>=old.latest){base.leagues[code]=parsed;done.push(code+' '+parsed.count)}
+  }
+  if(!done.length)throw Error('No newer CSV data matched E0, E1, E2 or E3');
+  base.source='Uploaded CSVs in this browser';base.updated=new Date().toISOString();
+  localStorage.setItem('touchline_english_uploaded_2627',JSON.stringify(base));
+  app.archive=base;app.ready=true;el('archiveStatus').textContent='Local CSV import · '+done.join(', ');
+  el('importStatus').textContent='Imported successfully: '+done.join('; ')+'. Stored only in this browser.';
+  draw();
+ }catch(e){el('importStatus').textContent='Import failed: '+e.message}
+}
+async function loadAll(){
+ app.ready=false;app.fetchErrors=[];
+ const get=async path=>{const r=await fetch('./'+path+'?v='+Math.floor(Date.now()/900000),{cache:'no-store'});if(!r.ok)throw Error(path+' '+r.status);return r.json()};
+ const [archive,fixtures,news]=await Promise.allSettled([get('english-results.json'),get('fixtures-data.json'),get('english-news.json')]);
+ app.archive=archive.status==='fulfilled'?archive.value:null;
+ const local=localArchive();if(local){
+  if(!app.archive)app.archive=local;
+  else for(const code of Object.keys(LEAGUES)){const fresh=app.archive.leagues?.[code],personal=local.leagues?.[code];if(personal&&(!fresh||personal.latest>=fresh.latest))app.archive.leagues[code]=personal}
+ }
+ app.fixtures=fixtures.status==='fulfilled'?fixtures.value:null;app.news=news.status==='fulfilled'?news.value:null;
+ if(archive.status==='rejected')app.fetchErrors.push('Historic results unavailable');
+ if(fixtures.status==='rejected')app.fetchErrors.push('Fixture schedule unavailable');
+ if(news.status==='rejected')app.fetchErrors.push('Player news unavailable');
+ el('archiveStatus').textContent=app.archive?'Match archive · '+(app.archive.updated?.slice(0,10)||'undated'):'No historical match archive';
+ el('fixturesStatus').textContent=app.fixtures?'Fixtures · '+(app.fixtures.updated?.slice(0,10)||'undated'):'No current fixture feed';
+ el('newsStatus').textContent=app.news?'Team news · '+(app.news.asOf?.slice(0,10)||'undated'):'Team news pending';
+ app.ready=!!app.archive;
+ if(!app.ready){el('fixtureCards').innerHTML='<div class="empty"><b>Results archive unavailable</b>Use the E0–E3 CSV import below or try Refresh.</div>';return}
+ draw();
+}
+function init(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+ for(const id of ['league','days','sort'])el(id).addEventListener('change',draw);
+ el('search').addEventListener('input',draw);
+ el('refresh').onclick=loadAll;
+ el('doImport').onclick=uploadFiles;
+ el('resetImport').onclick=()=>{localStorage.removeItem('touchline_english_uploaded_2627');el('importStatus').textContent='Local override cleared. Restoring hosted archive…';loadAll()};
+ el('runTest').onclick=()=>{el('validation').textContent='Validating chronological forecasts…';setTimeout(runValidation,30)};
+ loadAll();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
