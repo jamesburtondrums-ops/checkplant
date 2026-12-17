@@ -118,18 +118,31 @@ function statusInfo(team){
  return{players:found?found[1]:[],fresh:age>=0&&age<=3,date};
 }
 function evidence(f,model,rows,table){
- const home=stats(f.h,rows),away=stats(f.a,rows),hV=model.home,aV=model.away;
+ const hAll=stats(f.h,rows),aAll=stats(f.a,rows),hV=model.home,aV=model.away;
  const tH=table.find(x=>x.team===canon(f.h)),tA=table.find(x=>x.team===canon(f.a));
  const winSide=model.p.H>=model.p.A?'H':'A';
  const rankAlign=tH&&tA?(winSide==='H'?tH.rank<tA.rank:tA.rank<tH.rank):false;
- const recentMatch=Math.min(home.n,away.n,6);
- const checkH=statusInfo(f.h),checkA=statusInfo(f.a);
- const official=(f.code==='E0'&&checkH.fresh&&checkA.fresh);
- const vScore=Math.round(22*Math.min(1,model.sample/12)+16*Math.min(1,Math.min(hV.n,aV.n)/7)+15*Math.min(1,model.xgCoverage/7)+
-    14*Math.min(1,recentMatch/6)+(rankAlign?9:3)+(official?13:0));
- const score=Math.min(official?84:69,Math.max(0,vScore));
- return{score,grade:score>=68?'More supporting evidence':score>=43?'Partial evidence':'Limited evidence',
-  hRank:tH?.rank,aRank:tA?.rank,tableSize:table.length,official,homeFlags:checkH.players.length,awayFlags:checkA.players.length};
+ const venueAlign=winSide==='H'?(hV.ppg>=aV.ppg+.2):(aV.ppg>=hV.ppg+.2);
+ const h6=model.homeLast,a6=model.awayLast;
+ const recentXGDH=h6.xgn?h6.xgd/h6.xgn:0,recentXGDA=a6.xgn?a6.xgd/a6.xgn:0;
+ const xgAlign=winSide==='H'?recentXGDH>recentXGDA+.18:recentXGDA>recentXGDH+.18;
+ const infoH=statusInfo(f.h),infoA=statusInfo(f.a);
+ const official=(f.code==='E0'&&infoH.fresh&&infoA.fresh);
+ const matches=Math.min(hAll.n,aAll.n),venue=Math.min(hV.n,aV.n);
+ const samplePts=18*Math.min(1,matches/20);
+ const venuePts=16*Math.min(1,venue/12);
+ const xgPts=14*Math.min(1,model.xgCoverage/12);
+ const recentPts=8*Math.min(1,Math.min(h6.n,a6.n)/6);
+ const alignment=(rankAlign?11:2)+(venueAlign?11:2)+(xgAlign?9:2);
+ const newsPts=official?8:0;
+ let score=Math.round(samplePts+venuePts+xgPts+recentPts+alignment+newsPts);
+ score=Math.max(0,Math.min(official?86:79,score));
+ return{score,grade:score>=66?'Stronger evidence':score>=43?'Moderate evidence':'Limited evidence',
+  hRank:tH?.rank,aRank:tA?.rank,tableSize:table.length,official,
+  homeFlags:infoH.players.length,awayFlags:infoA.players.length,
+  factors:{sample:Math.round(samplePts),venue:Math.round(venuePts),xg:Math.round(xgPts),
+   recent:Math.round(recentPts),table:rankAlign?'Aligned':'Not aligned',homeAway:venueAlign?'Aligned':'Not aligned',
+   xgTrend:xgAlign?'Aligned':'Not aligned',newsCoverage:official?'Recent FPL flags':'Unverified'}};
 }
 function reportFor(f,rows){
  const past=rows.filter(m=>m.d<f.d);
