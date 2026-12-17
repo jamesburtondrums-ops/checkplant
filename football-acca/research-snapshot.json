@@ -1,10 +1,10 @@
 {
   "asOf": "2026-12-17",
-  "sourceBuild": "2026-12-16T11:37:23Z",
+  "sourceBuild": "2026-12-17T05:20:10Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
-    "status": "historical 1X2 statistics ready",
+    "status": "Historical odds archive (separately refreshed; no live prices)",
     "source": "football-data.co.uk",
     "asOf": "2026-12-17",
     "sampleWithOdds": 6955
@@ -15,17 +15,16 @@
       "results": 150,
       "shot_matches": 150,
       "shot_coverage_pct": 100.0,
-      "home_win_rate": 0.4302,
+      "home_win_rate": 0.42,
       "away_win_rate": 0.28,
       "draw_rate": 0.3,
-      "btts_rate": 0.5752,
+      "btts_rate": 0.5133,
       "goals_per_game": 2.79,
       "goals_home_per_game": 1.55,
       "goals_away_per_game": 1.24,
       "latest": "2026-12-14",
       "market_matches": 1290,
       "odds_matches": 1290,
-      "average_overround": 0.0478,
       "home_win_calibration_buckets": [
         {
           "range": "0-10%",
@@ -82,24 +81,24 @@
           "actual": 0.9444
         }
       ],
-      "note": "Past bookmaker prices, not current prices. Closing odds preferred where available; no identical settlement guarantee."
+      "average_overround": 0.0478,
+      "marketStale": true
     },
     "ENG_2_championship": {
       "source": "open-matchday 2026/27",
       "results": 252,
       "shot_matches": 252,
       "shot_coverage_pct": 100.0,
-      "home_win_rate": 0.4392,
+      "home_win_rate": 0.4325,
       "away_win_rate": 0.2937,
       "draw_rate": 0.2738,
-      "btts_rate": 0.5393,
+      "btts_rate": 0.5913,
       "goals_per_game": 2.83,
       "goals_home_per_game": 1.6,
       "goals_away_per_game": 1.23,
       "latest": "2026-12-13",
       "market_matches": 1908,
       "odds_matches": 1908,
-      "average_overround": 0.0575,
       "home_win_calibration_buckets": [
         {
           "range": "10-20%",
@@ -144,24 +143,24 @@
           "actual": 0.7833
         }
       ],
-      "note": "Past bookmaker prices, not current prices. Closing odds preferred where available; no identical settlement guarantee."
+      "average_overround": 0.0575,
+      "marketStale": true
     },
     "ENG_3_league-one": {
       "source": "open-matchday 2026/27",
       "results": 219,
-      "shot_matches": 216,
-      "shot_coverage_pct": 98.6,
-      "home_win_rate": 0.4336,
+      "shot_matches": 219,
+      "shot_coverage_pct": 100.0,
+      "home_win_rate": 0.3973,
       "away_win_rate": 0.2968,
       "draw_rate": 0.3059,
-      "btts_rate": 0.5248,
+      "btts_rate": 0.5799,
       "goals_per_game": 2.77,
       "goals_home_per_game": 1.49,
       "goals_away_per_game": 1.28,
       "latest": "2026-12-15",
       "market_matches": 1875,
       "odds_matches": 1875,
-      "average_overround": 0.0687,
       "home_win_calibration_buckets": [
         {
           "range": "10-20%",
@@ -206,24 +205,24 @@
           "actual": 0.7391
         }
       ],
-      "note": "Past bookmaker prices, not current prices. Closing odds preferred where available; no identical settlement guarantee."
+      "average_overround": 0.0687,
+      "marketStale": true
     },
     "ENG_4_league-two": {
       "source": "open-matchday 2026/27",
       "results": 226,
-      "shot_matches": 225,
-      "shot_coverage_pct": 99.6,
-      "home_win_rate": 0.4362,
+      "shot_matches": 226,
+      "shot_coverage_pct": 100.0,
+      "home_win_rate": 0.4823,
       "away_win_rate": 0.2168,
       "draw_rate": 0.3009,
-      "btts_rate": 0.5393,
+      "btts_rate": 0.5708,
       "goals_per_game": 2.71,
       "goals_home_per_game": 1.57,
       "goals_away_per_game": 1.14,
       "latest": "2026-12-15",
       "market_matches": 1882,
       "odds_matches": 1882,
-      "average_overround": 0.0705,
       "home_win_calibration_buckets": [
         {
           "range": "10-20%",
@@ -268,7 +267,8 @@
           "actual": 0.7059
         }
       ],
-      "note": "Past bookmaker prices, not current prices. Closing odds preferred where available; no identical settlement guarantee."
+      "average_overround": 0.0705,
+      "marketStale": true
     }
   },
   "warning": "No live bookmaker odds; historical odds are not an available betting price.",
