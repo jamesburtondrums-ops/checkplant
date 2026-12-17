@@ -212,7 +212,7 @@ function renderFixtures(){
  const arr=allFixtures();el('countFixtures').textContent=arr.length.toLocaleString('en-GB');
  el('fixturesNote').textContent=arr.length+' modelled matches · separate probability from research evidence';
  if(!arr.length){el('fixtureCards').innerHTML='<div class="empty"><b>No eligible fixtures in this filter</b>Try the next 28 days or another competition. The results archive is not itself a fixture schedule.</div>';return}
- el('fixtureCards').innerHTML=arr.slice(0,120).map((m,i)=>{
+ el('fixtureCards').innerHTML=arr.slice(0,200).map((m,i)=>{
   const p=m.model.p,side=p.HB>=p.AB?'home':'away',fav=side==='home'?m.h:m.a;
   const current=window.TouchlineLive?.find({home:m.h,away:m.a,league:FEED_IDS[m.code]},canon); const liveTag=current?.state==='in'?'LIVE '+esc(current.hg)+'–'+esc(current.ag)+' · '+esc(current.clock||'in progress'):current?.state==='post'?'FULL TIME '+esc(current.hg)+'–'+esc(current.ag):'PRE-MATCH'; const tableNote='Table #'+(m.ev.hRank||'—')+' / #'+(m.ev.aRank||'—');
   const mark=m.ev.score>=66?'':' low';
@@ -330,7 +330,7 @@ function renderNews(){
  el('newsList').innerHTML=links.length?links.slice(0,45).map(a=>'<div class="newsrow"><h4>'+esc(a.title)+'</h4><small>'+esc(a.published?.slice(0,16).replace('T',' ')||'Unstamped')+' UTC · unverified headline</small><p>'+esc(a.topic||'Football news')+'</p><a href="'+esc(safeUrl(a.url))+'" target="_blank" rel="noopener noreferrer">Read sourced article</a></div>').join(''):'<div class="empty">No matching recent news headlines. Use the linked official club and injury sources; do not infer a fit squad.</div>';
 }
 function runValidation(){
- const markets=['H','A','B','HB','AB'],scores=Object.fromEntries(markets.map(k=>[k,{n:0,b:0,base:0,seen:0}]));
+ const markets=['H','A','B','HB','AB'],scores=Object.fromEntries(markets.map(k=>[k,{n:0,b:0,base:0,seen:0,market:0,marketN:0}]));
  for(const code of displayedCodes()){
   const all=currentRows(code).sort((a,b)=>a.d.localeCompare(b.d));
   for(const m of all){
@@ -342,16 +342,22 @@ function runValidation(){
    const frequency={H:past.filter(x=>x.hg>x.ag).length/past.length,A:past.filter(x=>x.hg<x.ag).length/past.length,
     B:past.filter(x=>x.hg>0&&x.ag>0).length/past.length,HB:past.filter(x=>x.hg>x.ag&&x.ag>0).length/past.length,
     AB:past.filter(x=>x.ag>x.hg&&x.hg>0).length/past.length};
-   for(const k of markets){const y=outcomes[k],s=scores[k];s.n++;s.b+=(predicted.p[k]-y)**2;s.base+=(frequency[k]-y)**2;s.seen+=y}
+   for(const k of markets){const y=outcomes[k],s=scores[k];s.n++;s.b+=(predicted.p[k]-y)**2;s.base+=(frequency[k]-y)**2;s.seen+=y;
+    const odds=m.closing||[];
+    if((k==='H'||k==='A')&&odds.length===3&&odds.every(v=>Number.isFinite(v)&&v>1.01)){
+      const raw=odds.map(v=>1/v),total=raw.reduce((a,b)=>a+b,0);
+      const implied=raw[k==='H'?0:2]/total;s.market+=(implied-y)**2;s.marketN++;
+    }
+   }
   }
  }
  const sample=scores.H.n;
  if(!sample){el('validation').innerHTML='<div class="empty">Not enough completed historical matches for a chronological test.</div>';return}
  let body='<p>Walk-forward matches tested: <b>'+sample+'</b>. Lower Brier score is better. Market odds and team news were NOT used as predictive inputs.</p>';
- body+='<div class="tableScroll"><table class="table"><thead><tr><th>Market</th><th>Model Brier</th><th>Constant-rate baseline</th><th>Result</th><th>Actual rate</th></tr></thead><tbody>';
+ body+='<div class="tableScroll"><table class="table"><thead><tr><th>Market</th><th>Model Brier</th><th>Constant-rate baseline</th><th>Closing odds benchmark*</th><th>Result</th><th>Actual rate</th></tr></thead><tbody>';
  const labels={H:'Home win',A:'Away win',B:'Both score',HB:'Home win + BTTS',AB:'Away win + BTTS'};
- for(const k of markets){const s=scores[k],model=s.b/s.n,base=s.base/s.n;body+='<tr><td>'+labels[k]+'</td><td>'+fmt(model,4)+'</td><td>'+fmt(base,4)+'</td><td class="'+(model<base?'good':'negative')+'">'+(model<base?'Improved':'No improvement')+'</td><td>'+percent(s.seen/s.n)+'</td></tr>'}
- body+='</tbody></table></div><p class="warning">A lower Brier score does not establish profitable betting. There is no current bet-price feed, no live lineups and no verified out-of-sample value edge. Avoid using historical closing odds as if they were available before kick-off.</p>';
+ for(const k of markets){const s=scores[k],model=s.b/s.n,base=s.base/s.n;body+='<tr><td>'+labels[k]+'</td><td>'+fmt(model,4)+'</td><td>'+fmt(base,4)+'</td><td>'+fmt(s.marketN?s.market/s.marketN:null,4)+'</td><td class="'+(model<base?'good':'negative')+'">'+(model<base?'Improved':'No improvement')+'</td><td>'+percent(s.seen/s.n)+'</td></tr>'}
+ body+='</tbody></table></div><p class="warning">A lower Brier score does not establish profitable betting. *Closing bookmaker odds contain later information and are only a historical benchmark, not a fair pre-match comparison. There are no live prices, no confirmed lineups and no verified betting edge. Avoid using historical closing odds as if they were available before kick-off.</p>';
  el('validation').innerHTML=body;
 }
 function renderLiveScores(){
