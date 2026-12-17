@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-17",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
     "ENG_1_premier-league": {
@@ -8,7 +8,7 @@
         "player": "Keane Lewis-Potter",
         "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "284490"
       },
       "newcastle united": {
@@ -16,7 +16,7 @@
         "player": "Harvey Barnes",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "243386"
       },
       "bournemouth": {
@@ -24,7 +24,7 @@
         "player": "Evanilson",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "102368"
       },
       "coventry city": {
@@ -32,7 +32,7 @@
         "player": "Jack Rudoni",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "286967"
       },
       "leeds united": {
@@ -40,7 +40,7 @@
         "player": "Dominic Calvert-Lewin",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "197717"
       },
       "fulham": {
@@ -48,7 +48,7 @@
         "player": "Rodrigo Muniz",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "301525"
       },
       "manchester city": {
@@ -56,7 +56,7 @@
         "player": "Erling Haaland",
         "goals": 13,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "253989"
       },
       "hull city": {
@@ -64,7 +64,7 @@
         "player": "Oliver McBurnie",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "193010"
       },
       "liverpool": {
@@ -72,7 +72,7 @@
         "player": "Alexander Isak",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "235662"
       },
       "tottenham hotspur": {
@@ -80,7 +80,7 @@
         "player": "James Maddison",
         "goals": 3,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "194450"
       }
     },
@@ -90,7 +90,7 @@
         "player": "Aune Heggebo",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "272749"
       },
       "sheffield united": {
@@ -98,7 +98,7 @@
         "player": "Patrick Bamford",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "167114"
       }
     },
@@ -108,7 +108,7 @@
         "player": "Ben Knight",
         "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "281120"
       },
       "stevenage": {
@@ -116,7 +116,7 @@
         "player": "Josh Magennis",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "112423"
       }
     },
@@ -126,7 +126,7 @@
         "player": "Jordan Gibson",
         "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "128917"
       },
       "salford city": {
@@ -134,7 +134,7 @@
         "player": "Macaulay Langstaff",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-16",
+        "asOf": "2026-12-17",
         "athleteId": "252773"
       }
     }

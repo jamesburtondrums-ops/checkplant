@@ -1,13 +1,13 @@
 {
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-17",
   "sourceBuild": "2026-12-16T11:37:23Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
     "status": "historical 1X2 statistics ready",
     "source": "football-data.co.uk",
-    "asOf": "2026-12-16",
-    "sampleWithOdds": 6951
+    "asOf": "2026-12-17",
+    "sampleWithOdds": 6955
   },
   "leagues": {
     "ENG_1_premier-league": {
@@ -151,16 +151,16 @@
       "results": 219,
       "shot_matches": 216,
       "shot_coverage_pct": 98.6,
-      "home_win_rate": 0.4338,
+      "home_win_rate": 0.4336,
       "away_win_rate": 0.2968,
       "draw_rate": 0.3059,
-      "btts_rate": 0.5246,
+      "btts_rate": 0.5248,
       "goals_per_game": 2.77,
       "goals_home_per_game": 1.49,
       "goals_away_per_game": 1.28,
       "latest": "2026-12-15",
-      "market_matches": 1872,
-      "odds_matches": 1872,
+      "market_matches": 1875,
+      "odds_matches": 1875,
       "average_overround": 0.0687,
       "home_win_calibration_buckets": [
         {
@@ -171,15 +171,15 @@
         },
         {
           "range": "20-30%",
-          "n": 291,
+          "n": 292,
           "expected": 0.2564,
-          "actual": 0.2612
+          "actual": 0.2603
         },
         {
           "range": "30-40%",
-          "n": 484,
-          "expected": 0.3518,
-          "actual": 0.3368
+          "n": 486,
+          "expected": 0.3517,
+          "actual": 0.3374
         },
         {
           "range": "40-50%",
@@ -213,16 +213,16 @@
       "results": 226,
       "shot_matches": 225,
       "shot_coverage_pct": 99.6,
-      "home_win_rate": 0.4359,
+      "home_win_rate": 0.4362,
       "away_win_rate": 0.2168,
       "draw_rate": 0.3009,
-      "btts_rate": 0.5391,
+      "btts_rate": 0.5393,
       "goals_per_game": 2.71,
       "goals_home_per_game": 1.57,
       "goals_away_per_game": 1.14,
       "latest": "2026-12-15",
-      "market_matches": 1881,
-      "odds_matches": 1881,
+      "market_matches": 1882,
+      "odds_matches": 1882,
       "average_overround": 0.0705,
       "home_win_calibration_buckets": [
         {
@@ -233,9 +233,9 @@
         },
         {
           "range": "20-30%",
-          "n": 259,
-          "expected": 0.2623,
-          "actual": 0.2819
+          "n": 260,
+          "expected": 0.2624,
+          "actual": 0.2846
         },
         {
           "range": "30-40%",
