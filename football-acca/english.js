@@ -135,11 +135,23 @@ function evidence(f,model,rows,table){
  const recentPts=8*Math.min(1,Math.min(h6.n,a6.n)/6);
  const alignment=(rankAlign?11:2)+(venueAlign?11:2)+(xgAlign?9:2);
  const newsPts=official?8:0;
- let score=Math.round(samplePts+venuePts+xgPts+recentPts+alignment+newsPts);
- score=Math.max(0,Math.min(official?86:79,score));
+ // A FPL flag is not proof of absence; only recently regular players with low FPL chances count as a caution.
+ function flaggedExposure(info){
+   if(!info.fresh)return 0;
+   return info.players.reduce((z,p)=>{
+     const mins=Number(p.minutes||0),starts=Number(p.starts||0),chance=p.chance===null?null:Number(p.chance);
+     const keyPlayer=starts>=6||mins>=540;
+     const flagged=(chance!==null&&chance<=50)||(chance===null&&['i','s','u'].includes(p.status));
+     return z+(keyPlayer&&flagged?1:0);
+   },0);
+ }
+ const riskCount=official?flaggedExposure(infoH)+flaggedExposure(infoA):null;
+ const caution=riskCount===null?0:Math.min(16,riskCount*3);
+ let score=Math.round(samplePts+venuePts+xgPts+recentPts+alignment+newsPts-caution);
+ score=Math.max(0,Math.min(official?86:71,score));
  return{score,grade:score>=66?'Stronger evidence':score>=43?'Moderate evidence':'Limited evidence',
   hRank:tH?.rank,aRank:tA?.rank,tableSize:table.length,official,
-  homeFlags:infoH.players.length,awayFlags:infoA.players.length,
+  homeFlags:infoH.players.length,awayFlags:infoA.players.length,flaggedRegulars:riskCount,
   factors:{sample:Math.round(samplePts),venue:Math.round(venuePts),xg:Math.round(xgPts),
    recent:Math.round(recentPts),table:rankAlign?'Aligned':'Not aligned',homeAway:venueAlign?'Aligned':'Not aligned',
    xgTrend:xgAlign?'Aligned':'Not aligned',newsCoverage:official?'Recent FPL flags':'Unverified'}};
@@ -202,7 +214,7 @@ function matchDetails(m){
    '<p class="muted">Head-to-head is context only; not directly fitted into probabilities.</p></div>';
  const rationale='<div class="detailpanel"><h4>Evidence confidence '+m.ev.score+'/100</h4><p>'+esc(m.ev.grade)+'. Team samples: '+hom.n+' / '+away.n+' matches. Home venue: '+x.home.n+', away venue: '+x.away.n+'.</p>'+
    '<p>Home last six: '+x.homeLast.pts+' pts, xG diff '+fmt(x.homeLast.xgd,2)+'. Away last six: '+x.awayLast.pts+' pts, xG diff '+fmt(x.awayLast.xgd,2)+'.</p>'+
-   '<p class="warning">An evidence score is NOT a '+m.ev.score+'% chance of winning. Lineups are not verified.</p></div>';
+   '<p class="warning">An evidence score is NOT a '+m.ev.score+'% chance of winning. Lineups are not verified. '+(m.ev.flaggedRegulars===null?'Player absence risk unverified':m.ev.flaggedRegulars+' regular players have low FPL availability flags (not confirmed out)')+'.</p></div>';
  return '<div class="detailgrid">'+standings+rationale+
   '<div class="detailpanel"><h4>Recent '+esc(m.h)+' results</h4>'+recentView(m.h,homeRecent)+'</div>'+
   '<div class="detailpanel"><h4>Recent '+esc(m.a)+' results</h4>'+recentView(m.a,awayRecent)+'</div>'+
