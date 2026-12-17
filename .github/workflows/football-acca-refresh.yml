@@ -25,11 +25,16 @@ jobs:
           python-version: "3.12"
       - name: Refresh permitted public match statistics and price history
         run: python football-acca/sync_daily.py
+      - name: Refresh public EPL player flags and sourced football headlines
+        run: python football-acca/english_news.py
       - name: Commit audited derived data only
         run: |
           git config user.name "touchline-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add football-acca/research-snapshot.json
+          if [ -f football-acca/english-news.json ]; then
+            git add football-acca/english-news.json
+          fi
           if [ -f football-acca/fixtures-data.json ]; then
             git add football-acca/fixtures-data.json
           fi
