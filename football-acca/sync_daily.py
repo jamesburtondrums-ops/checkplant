@@ -233,27 +233,20 @@ def main():
         cur=current_league(league)
         item=cur or (previous.get("leagues",{}).get(league) or {})
         if not cur:item["staleSource"]=True
-        market=odds_audit(div)
-        if market:
-            item.update(market);odds_count+=market["odds_matches"]
-        else:
-            keep=previous.get("leagues",{}).get(league,{})
-            for key in ("market_matches","odds_matches","home_win_calibration_buckets","average_overround"):
-                if key in keep:item[key]=keep[key]
-            item["marketStale"]=True
+        # Football-Data's fair-use policy allows at most two automated downloads a week.
+        # Do not fetch its CSV files from this three-times-daily research job.
+        prior=(previous.get("leagues",{}).get(league) or {})
+        for key in ("market_matches","odds_matches","home_win_calibration_buckets","average_overround"):
+            if key in prior:item[key]=prior[key]
+        item["marketStale"]=True
         summary["leagues"][league]=item
         found=scorers_from_espn(espn)
         if found:players[league]=found
-    if odds_count:
-        summary["market"]={"status":"historical 1X2 statistics ready","source":"football-data.co.uk","asOf":str(TODAY),"sampleWithOdds":odds_count}
-    else:
-        summary["market"]={"status":"historical bookmaker data unavailable; do not infer prices","source":"football-data.co.uk","asOf":None}
+    summary["market"]={**(previous.get("market") or {}),"status":"Historical odds archive (separately refreshed; no live prices)","asOf":(previous.get("market") or {}).get("asOf"),"source":"football-data.co.uk"}
     build_ready_fixtures()
     summary["sourceWarnings"]=WARNINGS[:30]
     p.write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
-    indicative=fixture_odds()
-    if indicative:
-        (BASE/"odds-reference.json").write_text(json.dumps(indicative,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    # Do not refresh Football-Data fixtures/odds here: weekly job or manual import only.
     if players:
         scorer_file.write_text(json.dumps({"asOf":str(TODAY),"source":"ESPN public soccer scoreboard goal leaders; partial competition-day coverage","leagues":players},ensure_ascii=False,indent=2)+"\n",encoding="utf8")
     print("source audit",STAMP,"calls",CALLS,"markets",odds_count,"playerLeagues",len(players),"warnings",len(WARNINGS))
