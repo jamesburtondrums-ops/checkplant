@@ -119,24 +119,6 @@
         "asOf": "2026-12-17",
         "athleteId": "112423"
       }
-    },
-    "ENG_4_league-two": {
-      "crewe alexandra": {
-        "team": "Crewe Alexandra",
-        "player": "Jordan Gibson",
-        "goals": 5,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-17",
-        "athleteId": "128917"
-      },
-      "salford city": {
-        "team": "Salford City",
-        "player": "Macaulay Langstaff",
-        "goals": 6,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-17",
-        "athleteId": "252773"
-      }
     }
   }
 }
