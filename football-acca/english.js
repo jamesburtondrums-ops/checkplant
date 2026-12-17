@@ -216,7 +216,7 @@ function renderFixtures(){
   const p=m.model.p,side=p.HB>=p.AB?'home':'away',fav=side==='home'?m.h:m.a;
   const current=window.TouchlineLive?.find({home:m.h,away:m.a,league:FEED_IDS[m.code]},canon); const liveTag=current?.state==='in'?'LIVE '+esc(current.hg)+'–'+esc(current.ag)+' · '+esc(current.clock||'in progress'):current?.state==='post'?'FULL TIME '+esc(current.hg)+'–'+esc(current.ag):'PRE-MATCH'; const tableNote='Table #'+(m.ev.hRank||'—')+' / #'+(m.ev.aRank||'—');
   const mark=m.ev.score>=66?'':' low';
-  const bet=(label,key,t)=>'<div class="angle '+(key===side?'top':'')+'"><label>'+esc(label)+'</label><strong>'+percent(t)+'</strong><small>Model fair odds '+fmt(t>0?1/t:null,2)+'</small></div>';
+  const bet=(label,key,t)=>'<div class="angle '+(key===side?'top':'')+'"><label>'+esc(label)+'</label><strong>'+percent(t)+'</strong><small>Model fair odds '+fmt(t>0?1/t:null,2)+'</small><button type="button" data-track="'+i+'" data-market="'+(key==='home'?'HB':'AB')+'" '+(current?.state==='in'||current?.state==='post'?'disabled':'')+'>Track selection</button></div>';
   return '<article class="match"><div class="matchhead"><div class="meta">'+esc(LEAGUES[m.code])+' · '+esc(dateLabel(m.d))+'</div><div class="chip">'+liveTag+'</div></div>'+
    '<div class="teamnames">'+esc(m.h)+' <span>v</span> '+esc(m.a)+'</div>'+
    '<div class="stats"><span>Home win <b>'+percent(p.H)+'</b></span><span>Away win <b>'+percent(p.A)+'</b></span><span>BTTS <b>'+percent(p.B)+'</b></span><span>'+tableNote+'</span></div>'+
@@ -224,6 +224,7 @@ function renderFixtures(){
    '<div class="evidence"><span class="level'+mark+'">'+m.ev.score+'/100 evidence · '+esc(m.ev.grade)+' · '+(current?.state==='in'?'pre-match % only':'model estimate')+'</span><button class="btn" data-details="'+i+'" type="button">Research detail</button></div>'+
    '<div class="moredetail" id="detail-'+i+'"></div></article>';
  }).join('');
+ el('fixtureCards').querySelectorAll('[data-track]').forEach(btn=>btn.onclick=()=>{const m=arr[Number(btn.dataset.track)],market=btn.dataset.market;saveTracked(m,market);btn.textContent='Tracked';btn.disabled=true});
  el('fixtureCards').querySelectorAll('[data-details]').forEach(btn=>btn.onclick=()=>{
   const i=Number(btn.dataset.details),target=el('detail-'+i);
   if(!target.dataset.ready){target.innerHTML=matchDetails(arr[i]);target.dataset.ready='true'}
@@ -274,6 +275,44 @@ function renderTeams(){
  el('teamProfiles').innerHTML=html||'<div class="empty">No clubs match this filter.</div>';
  el('teamProfiles').querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{el('search').value=b.dataset.team;draw()});
 }
+function savedTracked(){try{return JSON.parse(localStorage.getItem('touchline_english_tracked_v1')||'[]')}catch{return[]}}
+function saveTracked(m,market){
+ if(!m||!['H','A','HB','AB'].includes(market))return;
+ const list=savedTracked(),key=m.code+'|'+m.d+'|'+canon(m.h)+'|'+canon(m.a)+'|'+market;
+ if(list.some(p=>p.key===key)){alert('Already tracked: this fixture and market');return}
+ const item={key,code:m.code,d:m.d,h:m.h,a:m.a,market,prob:m.model.p[market],evidence:m.ev.score,
+    recordedAt:new Date().toISOString(),model:'Poisson+xG 2026-27 v1'};
+ list.push(item);localStorage.setItem('touchline_english_tracked_v1',JSON.stringify(list));
+}
+function resultForTracked(p){
+ const row=currentRows(p.code).find(r=>r.d===p.d&&canon(r.h)===canon(p.h)&&canon(r.a)===canon(p.a));
+ if(!row)return{status:'Pending',won:null};
+ const actual={H:row.hg>row.ag,A:row.hg<row.ag,HB:row.hg>row.ag&&row.ag>0,AB:row.ag>row.hg&&row.hg>0};
+ return{status:(actual[p.market]?'WON':'LOST')+' · '+row.hg+'–'+row.ag,won:!!actual[p.market]};
+}
+function renderTracked(){
+ const picks=savedTracked(),labels={H:'Home win',A:'Away win',HB:'Home win + BTTS',AB:'Away win + BTTS'};
+ const settled=picks.map(x=>({pick:x,result:resultForTracked(x)})).filter(x=>x.result.won!==null);
+ const wins=settled.filter(x=>x.result.won).length;
+ let bs=0;for(const x of settled)bs+=(x.pick.prob-(x.result.won?1:0))**2;
+ el('trackedSummary').textContent=picks.length+' saved model forecasts · '+settled.length+' settled · '+wins+' successful'+(settled.length?' · Brier '+fmt(bs/settled.length,4):'')+'. Results do not demonstrate profitable betting without contemporaneous odds.';
+ el('trackedRows').innerHTML=picks.length?picks.slice().reverse().map(x=>{
+  const status=resultForTracked(x);
+  return '<tr><td>'+esc(dateLabel(x.d))+' · '+esc(x.h)+' v '+esc(x.a)+'</td><td>'+esc(labels[x.market]||x.market)+'</td>'+
+  '<td>'+percent(x.prob)+'</td><td>'+fmt(x.prob>0?1/x.prob:null,2)+'</td>'+
+  '<td class="'+(status.won===true?'good':status.won===false?'negative':'')+'">'+esc(status.status)+'</td>'+
+  '<td><button type="button" class="btn" data-untrack="'+esc(x.key)+'">Remove</button></td></tr>';
+ }).join(''):'<tr><td colspan="6">No tracked forecasts. Use Track selection on a fixture card to begin.</td></tr>';
+ el('trackedRows').querySelectorAll('[data-untrack]').forEach(b=>b.onclick=()=>{const remaining=savedTracked().filter(x=>x.key!==b.dataset.untrack);localStorage.setItem('touchline_english_tracked_v1',JSON.stringify(remaining));renderTracked()});
+}
+function exportTracked(){
+ const lines=[['date','league','home','away','market','predicted_probability','research_evidence','created_utc','settlement']];
+ for(const p of savedTracked())lines.push([p.d,p.code,p.h,p.a,p.market,fmt(p.prob,5),p.evidence,p.recordedAt,resultForTracked(p).status]);
+ const csv=lines.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),link=document.createElement('a');
+ link.href=href;link.download='touchline-tracked-selections.csv';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+}
+
 function renderNews(){
  const n=app.news||{}, search=canon(el('search').value),league=el('league').value;
  el('newsTime').textContent=n.asOf?'News feed '+dateLabel(n.asOf.slice(0,10))+' · FPL updated '+dateLabel(n.fplAsOf?.slice(0,10)):'Latest verified source snapshot unavailable';
@@ -334,6 +373,7 @@ function draw(){
  if(tab==='results')renderResults();
  if(tab==='teams')renderTeams();
  if(tab==='news')renderNews();
+ if(tab==='tracked')renderTracked();
 }
 function renderTop(){
  let all=[],clubSet=new Set();
@@ -424,6 +464,7 @@ function init(){
  el('refresh').onclick=loadAll;
  el('doImport').onclick=uploadFiles;
  el('resetImport').onclick=()=>{localStorage.removeItem('touchline_english_uploaded_2627');el('importStatus').textContent='Local override cleared. Restoring hosted archive…';loadAll()};
+ el('exportTracked').onclick=exportTracked;
  el('runTest').onclick=()=>{el('validation').textContent='Validating chronological forecasts…';setTimeout(runValidation,30)};
  loadAll();
  if(window.TouchlineLive){const refreshLive=()=>TouchlineLive.refresh(ukToday(),()=>{if(app.ready)draw()}).catch(e=>console.warn('Live scores unavailable',e));refreshLive();setInterval(refreshLive,120000)}
