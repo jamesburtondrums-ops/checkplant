@@ -214,14 +214,14 @@ function renderFixtures(){
  if(!arr.length){el('fixtureCards').innerHTML='<div class="empty"><b>No eligible fixtures in this filter</b>Try the next 28 days or another competition. The results archive is not itself a fixture schedule.</div>';return}
  el('fixtureCards').innerHTML=arr.slice(0,120).map((m,i)=>{
   const p=m.model.p,side=p.HB>=p.AB?'home':'away',fav=side==='home'?m.h:m.a;
-  const tableNote='Table #'+(m.ev.hRank||'—')+' / #'+(m.ev.aRank||'—');
+  const current=window.TouchlineLive?.find({home:m.h,away:m.a,league:FEED_IDS[m.code]},canon); const liveTag=current?.state==='in'?'LIVE '+esc(current.hg)+'–'+esc(current.ag)+' · '+esc(current.clock||'in progress'):current?.state==='post'?'FULL TIME '+esc(current.hg)+'–'+esc(current.ag):'PRE-MATCH'; const tableNote='Table #'+(m.ev.hRank||'—')+' / #'+(m.ev.aRank||'—');
   const mark=m.ev.score>=66?'':' low';
   const bet=(label,key,t)=>'<div class="angle '+(key===side?'top':'')+'"><label>'+esc(label)+'</label><strong>'+percent(t)+'</strong><small>Model fair odds '+fmt(t>0?1/t:null,2)+'</small></div>';
-  return '<article class="match"><div class="matchhead"><div class="meta">'+esc(LEAGUES[m.code])+' · '+esc(dateLabel(m.d))+'</div><div class="chip">PRE-MATCH · '+esc(m.code)+'</div></div>'+
+  return '<article class="match"><div class="matchhead"><div class="meta">'+esc(LEAGUES[m.code])+' · '+esc(dateLabel(m.d))+'</div><div class="chip">'+liveTag+'</div></div>'+
    '<div class="teamnames">'+esc(m.h)+' <span>v</span> '+esc(m.a)+'</div>'+
    '<div class="stats"><span>Home win <b>'+percent(p.H)+'</b></span><span>Away win <b>'+percent(p.A)+'</b></span><span>BTTS <b>'+percent(p.B)+'</b></span><span>'+tableNote+'</span></div>'+
    '<div class="options">'+bet(m.h+' win + BTTS','home',p.HB)+bet(m.a+' win + BTTS','away',p.AB)+'</div>'+
-   '<div class="evidence"><span class="level'+mark+'">'+m.ev.score+'/100 evidence · '+esc(m.ev.grade)+'</span><button class="btn" data-details="'+i+'" type="button">Research detail</button></div>'+
+   '<div class="evidence"><span class="level'+mark+'">'+m.ev.score+'/100 evidence · '+esc(m.ev.grade)+' · '+(current?.state==='in'?'pre-match % only':'model estimate')+'</span><button class="btn" data-details="'+i+'" type="button">Research detail</button></div>'+
    '<div class="moredetail" id="detail-'+i+'"></div></article>';
  }).join('');
  el('fixtureCards').querySelectorAll('[data-details]').forEach(btn=>btn.onclick=()=>{
@@ -315,9 +315,19 @@ function runValidation(){
  body+='</tbody></table></div><p class="warning">A lower Brier score does not establish profitable betting. There is no current bet-price feed, no live lineups and no verified out-of-sample value edge. Avoid using historical closing odds as if they were available before kick-off.</p>';
  el('validation').innerHTML=body;
 }
+function renderLiveScores(){
+ const target=el('liveScores');if(!target||!window.TouchlineLive)return;
+ const snap=TouchlineLive.state,now=ukToday();
+ const results=(snap.fixtures||[]).filter(x=>x.date===now&&Object.values(FEED_IDS).includes(x.league)&&(x.state==='in'||x.state==='post'));
+ if(!results.length){target.style.display='none';return}
+ target.style.display='block';
+ target.innerHTML='<strong>English football scores · '+(snap.refreshed?'checked '+new Date(snap.refreshed).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'}):'time unavailable')+'</strong>'+
+ '<div class="checklist" style="margin-top:8px">'+results.slice(0,24).map(x=>'<span class="pill">'+esc(x.home)+' <strong>'+esc(x.hg)+'–'+esc(x.ag)+'</strong> '+esc(x.away)+' · '+(x.state==='in'?'LIVE '+esc(x.clock):'FT')+'</span>').join('')+'</div>'+
+ '<p class="sub">ESPN score feed. Predictions remain pre-match estimates; confirm current score independently.</p>';
+}
 function draw(){
  if(!app.ready)return;
- renderTop();
+ renderTop();renderLiveScores();
  const tab=app.tab;
  if(tab==='fixtures')renderFixtures();
  if(tab==='table')renderStandings();
@@ -416,5 +426,6 @@ function init(){
  el('resetImport').onclick=()=>{localStorage.removeItem('touchline_english_uploaded_2627');el('importStatus').textContent='Local override cleared. Restoring hosted archive…';loadAll()};
  el('runTest').onclick=()=>{el('validation').textContent='Validating chronological forecasts…';setTimeout(runValidation,30)};
  loadAll();
+ if(window.TouchlineLive){const refreshLive=()=>TouchlineLive.refresh(ukToday(),()=>{if(app.ready)draw()}).catch(e=>console.warn('Live scores unavailable',e));refreshLive();setInterval(refreshLive,120000)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
