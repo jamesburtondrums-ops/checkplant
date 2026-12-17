@@ -102,7 +102,7 @@ function forecast(code,home,away,rows){
  function recentAdjust(xs,t){let st=stats(t,xs);return st.xgn>=3?Math.max(.95,Math.min(1.05,1+.065*(st.xgd/st.xgn))):1}
  lh*=recentAdjust(lastH,home);la*=recentAdjust(lastA,away);
  lh=Math.min(3.1,Math.max(.35,lh));la=Math.min(3.1,Math.max(.35,la));
- const p={H:0,D:0,A:0,B:0,HB:0,AB:0},total=0;
+ const p={H:0,D:0,A:0,B:0,HB:0,AB:0};let total=0;
  for(let x=0;x<=9;x++)for(let y=0;y<=9;y++){
   const v=poisson(x,lh)*poisson(y,la);total+=v;
   if(x>y)p.H+=v;else if(x<y)p.A+=v;else p.D+=v;
