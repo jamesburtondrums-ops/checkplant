@@ -6,7 +6,7 @@ const ALIAS={
  'man utd':'manchester united','man united':'manchester united','manchester utd':'manchester united',
  'man city':'manchester city','wolves':'wolverhampton wanderers','nott m forest':'nottingham forest',
  'nottm forest':'nottingham forest','newcastle':'newcastle united','brighton':'brighton and hove albion',
- 'tottenham':'tottenham hotspur','hull':'hull city','coventry':'coventry city','ipswich':'ipswich town',
+ 'tottenham':'tottenham hotspur','spurs':'tottenham hotspur','birmingham':'birmingham city','plymouth':'plymouth argyle','accrington':'accrington stanley','hull':'hull city','coventry':'coventry city','ipswich':'ipswich town',
  'west ham':'west ham united','blackburn':'blackburn rovers','bolton':'bolton wanderers',
  'cardiff':'cardiff city','charlton':'charlton athletic','derby':'derby county',
  'lincoln':'lincoln city','norwich':'norwich city','preston':'preston north end','qpr':'queens park rangers',
