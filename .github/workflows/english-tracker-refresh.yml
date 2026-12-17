@@ -1,0 +1,41 @@
+name: Touchline English Results — twice-weekly archive update
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 8 * * 1,4"
+  push:
+    paths:
+      - ".github/workflows/english-tracker-refresh.yml"
+permissions:
+  contents: write
+concurrency:
+  group: touchline-english-archive
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import four English divisions from allowed personal-research source
+        run: python football-acca/english_build.py
+      - name: Commit refreshed data
+        run: |
+          git config user.name "touchline-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add football-acca/english-results.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Touchline: update English 2026-27 results archive"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 4
+            done
+            exit 1
+          fi
