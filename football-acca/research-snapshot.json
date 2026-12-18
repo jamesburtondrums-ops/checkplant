@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-17",
-  "sourceBuild": "2026-12-17T05:20:10Z",
+  "asOf": "2026-12-18",
+  "sourceBuild": "2026-12-18T04:47:19Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
@@ -210,17 +210,17 @@
     },
     "ENG_4_league-two": {
       "source": "open-matchday 2026/27",
-      "results": 226,
+      "results": 227,
       "shot_matches": 226,
-      "shot_coverage_pct": 100.0,
-      "home_win_rate": 0.4823,
-      "away_win_rate": 0.2168,
-      "draw_rate": 0.3009,
-      "btts_rate": 0.5708,
+      "shot_coverage_pct": 99.6,
+      "home_win_rate": 0.4802,
+      "away_win_rate": 0.2159,
+      "draw_rate": 0.304,
+      "btts_rate": 0.5727,
       "goals_per_game": 2.71,
       "goals_home_per_game": 1.57,
       "goals_away_per_game": 1.14,
-      "latest": "2026-12-15",
+      "latest": "2026-12-17",
       "market_matches": 1882,
       "odds_matches": 1882,
       "home_win_calibration_buckets": [
