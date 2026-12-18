@@ -21,13 +21,25 @@
 <main>
   <section id="screen-home" class="screen active">
     <h1 style="color:var(--navy);margin:4px 0 6px">CheckGrease</h1><p class="subtle">Record manual machine greasing, view completed PDF records and raise linked CheckPlant defects.</p>
-    <div class="mode-grid"><div class="mode-card grease" onclick="startGrease()"><h2>Start Greasing</h2><p>Search by machine type, select a machine and record every grease point.</p></div><div class="mode-card history" onclick="showScreen('history')"><h2>Grease History & PDFs</h2><p>View or download a PDF for every completed grease record.</p></div></div>
+    <div class="mode-grid"><div class="mode-card grease" onclick="startGrease()"><h2>Start Greasing</h2><p>Search by machine type, select a machine and record every grease point.</p></div><div class="mode-card history" onclick="showScreen('history')"><h2>Grease History & PDFs</h2><p>View or download a PDF for every completed grease record.</p></div><div class="mode-card history" onclick="showScreen('intervals')"><h2>Greasing Intervals</h2><p>Set the required greasing frequency for each individual asset.</p></div></div>
     <div class="card" id="greaseAlertsCard">
       <div class="section-title">Greasing Alerts <span id="greaseAlertCount" class="badge grey">Checking…</span></div>
-      <p class="subtle">Automatic seven-day checks for active machines. OOS / VOR assets are excluded using their live CheckPlant status.</p>
+      <p class="subtle">Automatic checks against each active machine’s configured interval (seven days by default). OOS / VOR assets are excluded using their live CheckPlant status.</p>
       <div id="greaseAlertList" aria-live="polite" class="subtle">Waiting for live machine and grease record data…</div>
     </div>
     <div class="card"><div class="section-title">CheckPlant Machines <span id="machineCount" class="badge navy">0</span></div><p class="subtle">All machines load from the live CheckPlant database. The grease applier covers any unique, attachment-specific or machine-specific points.</p><div id="homeMachineList"></div></div>
+  </section>
+  <section id="screen-intervals" class="screen">
+    <button class="back-link" onclick="goHome()">← Back to Home</button>
+    <h1 style="color:var(--navy);margin-top:4px">Greasing Intervals</h1>
+    <div class="card">
+      <div class="section-title">Set asset interval</div>
+      <p class="subtle">Use the manufacturer or site maintenance schedule. Intervals are in calendar days, apply to both greasing and documentation alerts, and are saved to the shared CheckPlant database. Unconfigured assets use seven days.</p>
+      <label for="greaseIntervalAsset">Asset</label><select id="greaseIntervalAsset" onchange="loadGreaseInterval()"></select>
+      <div class="row" style="margin-top:12px"><div><label for="greaseIntervalDays">Grease every (days)</label><input type="number" id="greaseIntervalDays" min="1" max="365" step="1" value="7" oninput="greaseIntervalDirty=true"></div><div style="align-self:end"><button id="saveGreaseIntervalButton" class="btn btn-primary btn-block" onclick="saveGreaseInterval()" disabled>Save Interval</button></div></div>
+      <p class="subtle">Examples: 1 = daily, 2 = every two days, 7 = weekly, 14 = fortnightly.</p><p id="greaseIntervalFeedback" class="subtle" role="status"></p>
+    </div>
+    <div class="card"><div class="section-title">Asset interval register</div><label for="greaseIntervalSearch">Search assets</label><input id="greaseIntervalSearch" type="search" placeholder="Machine name, type or serial number" oninput="renderGreaseIntervalRegister()"><div id="greaseIntervalRegister" style="margin-top:12px"></div></div>
   </section>
   <section id="screen-select" class="screen"><button class="back-link" onclick="goHome()">← Back to Home</button><div class="card"><div class="section-title">Select Machine</div><p class="subtle">Choose a vehicle/equipment type first, then search or select the individual CheckPlant machine.</p><label>Machine / vehicle type</label><select id="machineTypeSelect" onchange="onMachineTypeChanged()"></select><label style="margin-top:12px">Search within selected type</label><input id="machineSearch" type="search" placeholder="Machine name or serial number" oninput="renderSelectList()"><div id="selectMachineList" style="margin-top:14px"></div></div></section>
   <section id="screen-grease" class="screen"><button class="back-link" onclick="showScreen('select')">← Change Machine</button><div class="card"><div class="section-title" id="greaseMachineTitle">Greasing Record</div><div id="greaseMachineMeta" class="subtle"></div><div class="row" style="margin-top:14px"><div><label>Greasing date <span class="required">*</span></label><input type="date" id="greaseDate"></div><div><label>Current hour meter</label><input type="number" id="greaseHours" min="0" placeholder="Optional"></div></div><div class="row" style="margin-top:12px"><div><label>Grease applier <span class="required">*</span></label><input id="greaseOperative" type="text" placeholder="Name"></div><div><label>Grease product used</label><input id="greaseProduct" type="text" placeholder="e.g. EP2 lithium-complex"></div></div><div style="margin-top:12px"><label>Grease batch / cartridge reference</label><input id="greaseBatch" type="text" placeholder="Optional"></div></div>
@@ -47,8 +59,62 @@
   let machines=[],greaseRecords=[],selectedMachine=null,selectedType="all",pointState={},lastPDF=null,lastPDFRecord=null;
   const $=id=>document.getElementById(id),todayISO=()=>new Date().toISOString().slice(0,10),esc=v=>String(v??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000)},setConn=(ok,text)=>{$("connDot").className="dot"+(ok?" online":"");$("connText").textContent=text},machineType=m=>m.greaseType||CATEGORY_DEFAULTS[m.categoryKey]||"",sortedMachines=()=>[...machines].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  function showScreen(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$("screen-"+name).classList.add("active");$("navHome").classList.toggle("active",name==="home");if(name==="home")renderHome();if(name==="select")renderTypeSelect();if(name==="history"){populateHistoryTypes();populateHistoryMachines();renderHistory()}window.scrollTo(0,0)}function goHome(){showScreen("home")}function startGrease(){selectedMachine=null;selectedType="all";showScreen("select")}
+  function showScreen(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$("screen-"+name).classList.add("active");$("navHome").classList.toggle("active",name==="home");if(name==="home")renderHome();if(name==="select")renderTypeSelect();if(name==="intervals")renderGreaseIntervalSettings();if(name==="history"){populateHistoryTypes();populateHistoryMachines();renderHistory()}window.scrollTo(0,0)}function goHome(){showScreen("home")}function startGrease(){selectedMachine=null;selectedType="all";showScreen("select")}
   let greaseAlertMachinesReady=false,greaseAlertRecordsReady=false,greaseAlertMachineError=false,greaseAlertRecordError=false;
+  const GREASE_DEFAULT_INTERVAL=7;
+  function greaseIntervalValid(value){return typeof value==="number"&&Number.isInteger(value)&&value>=1&&value<=365}
+  function greaseIntervalDays(machine){return greaseIntervalValid(machine.greaseIntervalDays)?machine.greaseIntervalDays:GREASE_DEFAULT_INTERVAL}
+  function greaseIntervalLabel(days){return days===1?"Daily":"Every "+days+" days"}
+  let greaseIntervalDirty=false,greaseIntervalSaving=false;
+  function loadGreaseInterval(){
+    const m=machines.find(m=>m.id===$("greaseIntervalAsset").value);
+    $("greaseIntervalDays").value=m?greaseIntervalDays(m):GREASE_DEFAULT_INTERVAL;
+    greaseIntervalDirty=false;
+    $("greaseIntervalFeedback").textContent=m?(m.outOfService?"OOS / VOR — interval can be configured, alerts are suspended.":(greaseIntervalValid(m.greaseIntervalDays)?"Saved interval: "+greaseIntervalLabel(greaseIntervalDays(m)):"Default interval: seven days")):"Select an asset.";
+    $("saveGreaseIntervalButton").disabled=!m||!greaseAlertMachinesReady||greaseAlertMachineError||greaseIntervalSaving;
+  }
+  function renderGreaseIntervalSettings(){
+    const select=$("greaseIntervalAsset");if(!select)return;
+    const previous=select.value,selected=machines.find(m=>m.id===previous);
+    select.replaceChildren(new Option("Choose an asset",""));
+    for(const m of sortedMachines())select.append(new Option((m.name||m.id)+(m.outOfService?" — OOS / VOR":""),m.id));
+    select.value=selected?previous:"";
+    if(!greaseIntervalDirty||!selected)loadGreaseInterval();
+    else $("saveGreaseIntervalButton").disabled=!greaseAlertMachinesReady||greaseAlertMachineError||greaseIntervalSaving;
+    renderGreaseIntervalRegister();
+  }
+  function renderGreaseIntervalRegister(){
+    const target=$("greaseIntervalRegister");if(!target)return;target.replaceChildren();
+    if(!greaseAlertMachinesReady||greaseAlertMachineError){target.textContent="Waiting for live asset data. Settings cannot be verified or saved while offline.";return}
+    const q=$("greaseIntervalSearch").value.trim().toLowerCase();
+    const rows=sortedMachines().filter(m=>[m.name,m.serialNumber,TYPE_LABELS[machineType(m)]].join(" ").toLowerCase().includes(q));
+    if(!rows.length){target.textContent="No matching assets.";return}
+    const wrap=document.createElement("div");wrap.className="table-wrap";
+    const table=document.createElement("table"),head=table.createTHead().insertRow();
+    for(const label of ["Asset","Greasing interval","Status",""]){const th=document.createElement("th");th.textContent=label;head.append(th)}
+    const body=table.createTBody();
+    for(const m of rows){
+      const tr=body.insertRow();tr.insertCell().textContent=m.name||m.id;
+      const interval=tr.insertCell();interval.textContent=greaseIntervalLabel(greaseIntervalDays(m))+(greaseIntervalValid(m.greaseIntervalDays)?"":" (default)");
+      const status=tr.insertCell();status.textContent=m.outOfService?"OOS / VOR – excluded":"Active";
+      const button=document.createElement("button");button.className="btn btn-secondary btn-sm";button.textContent="Edit";button.addEventListener("click",()=>{
+        if(greaseIntervalDirty&&!confirm("Discard unsaved interval changes?"))return;
+        $("greaseIntervalAsset").value=m.id;loadGreaseInterval();window.scrollTo(0,0);
+      });tr.insertCell().append(button);
+    }
+    wrap.append(table);target.append(wrap);
+  }
+  async function saveGreaseInterval(){
+    const id=$("greaseIntervalAsset").value,m=machines.find(m=>m.id===id),raw=$("greaseIntervalDays").value,days=Number(raw),feedback=$("greaseIntervalFeedback");
+    if(!m||!greaseAlertMachinesReady||greaseAlertMachineError||greaseIntervalSaving)return;
+    if(!raw||!greaseIntervalValid(days)){feedback.textContent="Enter a whole number from 1 to 365 days.";return}
+    greaseIntervalSaving=true;$("saveGreaseIntervalButton").disabled=true;$("greaseIntervalAsset").disabled=true;$("greaseIntervalDays").disabled=true;feedback.textContent="Saving interval…";
+    try{
+      await db.collection("machines").doc(id).update({greaseIntervalDays:days});
+      greaseIntervalDirty=false;feedback.textContent="Saved: "+(m.name||id)+" — "+greaseIntervalLabel(days);toast("Greasing interval saved");
+    }catch(err){feedback.textContent="Interval not saved: "+err.message;toast("Interval save failed");}
+    finally{greaseIntervalSaving=false;$("greaseIntervalAsset").disabled=false;$("greaseIntervalDays").disabled=false;$("saveGreaseIntervalButton").disabled=!greaseAlertMachinesReady||greaseAlertMachineError;renderGreaseIntervalRegister()}
+  }
   function greaseAlertRows(machines,records,today){
   const dayNumber=value=>{if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN;const t=Date.parse(value+"T00:00:00Z");return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value?t/86400000:NaN};
   const now=dayNumber(today), byMachine=new Map();
@@ -67,8 +133,8 @@
     if(m.outOfService)continue;
     const entry=byMachine.get(m.id)||{},doc=entry.document,greased=entry.greased;
     const docAge=doc?now-dayNumber(doc.date):null,greaseAge=greased?now-dayNumber(greased.date):null;
-    const missing=docAge===null||docAge>=7,overdue=greaseAge===null||greaseAge>=7;
-    if(missing||overdue)rows.push({machine:m,document:doc||null,greased:greased||null,docAge,greaseAge,missing,overdue});
+    const interval=greaseIntervalDays(m),missing=docAge===null||docAge>=interval,overdue=greaseAge===null||greaseAge>=interval;
+    if(missing||overdue)rows.push({machine:m,document:doc||null,greased:greased||null,docAge,greaseAge,missing,overdue,interval});
   }
   return rows.sort((a,b)=>(Number(b.missing)+Number(b.overdue))-(Number(a.missing)+Number(a.overdue))||(b.greaseAge??Infinity)-(a.greaseAge??Infinity)||String(a.machine.name||"").localeCompare(String(b.machine.name||"")));
 }
@@ -89,14 +155,14 @@
     for(const row of rows){
       const item=document.createElement("div");item.className="alert red";item.style.display="flex";item.style.flexWrap="wrap";item.style.alignItems="center";item.style.justifyContent="space-between";item.style.gap="10px";
       const info=document.createElement("div"),name=document.createElement("strong"),details=document.createElement("div"),dates=document.createElement("div");
-      name.textContent=row.machine.name||row.machine.id;details.textContent=[row.overdue?"Greasing overdue":null,row.missing?"Grease document missing / overdue":null].filter(Boolean).join(" · ");
+      name.textContent=row.machine.name||row.machine.id;details.textContent=[row.overdue?"Greasing overdue":null,row.missing?"Grease document missing / overdue":null].filter(Boolean).join(" · ")+" · "+greaseIntervalLabel(row.interval);
       dates.textContent="Last recorded greasing: "+(row.greased?row.greased.date+" ("+row.greaseAge+" days ago)":"None")+" | Last grease document: "+(row.document?row.document.date+" ("+row.docAge+" days ago)":"None");
       dates.style.fontSize=".78rem";info.append(name,details,dates);item.append(info);
       const btn=document.createElement("button");btn.className="btn btn-primary btn-sm";btn.textContent="Start Greasing";btn.addEventListener("click",()=>chooseMachine(row.machine.id));item.append(btn);target.append(item);
     }
   }
-  function initFirestore(){db.collection("machines").orderBy("name").onSnapshot({includeMetadataChanges:true},s=>{machines=s.docs.map(d=>({id:d.id,...d.data()}));greaseAlertMachineError=false;greaseAlertMachinesReady=!s.metadata.fromCache&&!s.metadata.hasPendingWrites;setConn(!s.metadata.fromCache,s.metadata.fromCache?"Using cached CheckPlant data":"Connected to CheckPlant Firestore");renderHome();renderTypeSelect()},e=>{greaseAlertMachineError=true;setConn(false,"Machine data error: "+e.message);renderGreaseAlerts()});db.collection("greaseRecords").orderBy("createdAt","desc").onSnapshot({includeMetadataChanges:true},s=>{greaseRecords=s.docs.map(d=>({id:d.id,...d.data()}));greaseAlertRecordError=false;greaseAlertRecordsReady=!s.metadata.fromCache&&!s.metadata.hasPendingWrites;renderHome();renderHistory()},e=>{greaseAlertRecordError=true;console.error("Grease records error",e);renderGreaseAlerts()})}
-  function renderHome(){renderGreaseAlerts();const list=$("homeMachineList");if(!list)return;$("machineCount").textContent=machines.length;if(!machines.length){list.innerHTML='<div class="empty-state">No machines found in the CheckPlant database.</div>';return}list.innerHTML=sortedMachines().map(m=>{const t=machineType(m),last=greaseRecords.find(r=>r.machineId===m.id);return `<div class="machine-list-item" onclick="chooseMachine('${m.id}')"><div><div class="mname">${esc(m.name)}</div><div class="mmeta">${esc(TYPE_LABELS[t]||"Type not mapped")} · ${m.serialNumber?"S/N "+esc(m.serialNumber):"No serial recorded"}</div><div class="mlast">${last?"Last grease record: "+esc(last.date||"—")+" by "+esc(last.operativeName||"—"):"No grease record yet"}</div></div><span class="badge ${last?.overallResult==='completed-with-exception'?'amber':'green'}">${last?.overallResult==='completed-with-exception'?'Exception':'Ready'}</span></div>`}).join("")}
+  function initFirestore(){db.collection("machines").orderBy("name").onSnapshot({includeMetadataChanges:true},s=>{machines=s.docs.map(d=>({id:d.id,...d.data()}));greaseAlertMachineError=false;greaseAlertMachinesReady=!s.metadata.fromCache&&!s.metadata.hasPendingWrites;setConn(!s.metadata.fromCache,s.metadata.fromCache?"Using cached CheckPlant data":"Connected to CheckPlant Firestore");renderHome();renderTypeSelect();if($("screen-intervals").classList.contains("active"))renderGreaseIntervalSettings()},e=>{greaseAlertMachineError=true;setConn(false,"Machine data error: "+e.message);renderGreaseAlerts();if($("screen-intervals").classList.contains("active"))renderGreaseIntervalSettings()});db.collection("greaseRecords").orderBy("createdAt","desc").onSnapshot({includeMetadataChanges:true},s=>{greaseRecords=s.docs.map(d=>({id:d.id,...d.data()}));greaseAlertRecordError=false;greaseAlertRecordsReady=!s.metadata.fromCache&&!s.metadata.hasPendingWrites;renderHome();renderHistory()},e=>{greaseAlertRecordError=true;console.error("Grease records error",e);renderGreaseAlerts()})}
+  function renderHome(){renderGreaseAlerts();const list=$("homeMachineList");if(!list)return;$("machineCount").textContent=machines.length;if(!machines.length){list.innerHTML='<div class="empty-state">No machines found in the CheckPlant database.</div>';return}list.innerHTML=sortedMachines().map(m=>{const t=machineType(m),last=greaseRecords.find(r=>r.machineId===m.id);return `<div class="machine-list-item" onclick="chooseMachine('${m.id}')"><div><div class="mname">${esc(m.name)}</div><div class="mmeta">${esc(TYPE_LABELS[t]||"Type not mapped")} · ${m.serialNumber?"S/N "+esc(m.serialNumber):"No serial recorded"} · ${esc(greaseIntervalLabel(greaseIntervalDays(m)))}</div><div class="mlast">${last?"Last grease record: "+esc(last.date||"—")+" by "+esc(last.operativeName||"—"):"No grease record yet"}</div></div><span class="badge ${last?.overallResult==='completed-with-exception'?'amber':'green'}">${last?.overallResult==='completed-with-exception'?'Exception':'Ready'}</span></div>`}).join("")}
   function typeOptions(includeAll=true){const types=[...new Set(machines.map(machineType).filter(Boolean))].sort((a,b)=>(TYPE_LABELS[a]||a).localeCompare(TYPE_LABELS[b]||b));return(includeAll?'<option value="all">All machine types</option>':'<option value="">Choose machine type</option>')+types.map(t=>`<option value="${t}">${esc(TYPE_LABELS[t]||t)}</option>`).join("")}function renderTypeSelect(){const sel=$("machineTypeSelect");if(!sel)return;const current=sel.value||selectedType;sel.innerHTML=typeOptions(true);sel.value=Object.keys(TYPE_LABELS).includes(current)?current:"all";selectedType=sel.value;renderSelectList()}function onMachineTypeChanged(){selectedType=$("machineTypeSelect").value;renderSelectList()}function renderSelectList(){const list=$("selectMachineList");if(!list)return;const q=$("machineSearch").value.trim().toLowerCase(),shown=sortedMachines().filter(m=>{const t=machineType(m);return(selectedType==="all"||t===selectedType)&&[m.name,m.serialNumber].join(" ").toLowerCase().includes(q)});list.innerHTML=shown.length?shown.map(m=>`<div class="machine-list-item" onclick="chooseMachine('${m.id}')"><div><div class="mname">${esc(m.name)}</div><div class="mmeta">${esc(TYPE_LABELS[machineType(m)]||"Type not mapped")} · ${m.serialNumber?"S/N "+esc(m.serialNumber):"No serial number"}</div></div><span class="badge navy">Select</span></div>`).join(""):'<div class="empty-state">No machine matches this selection.</div>'}
   function chooseMachine(id){selectedMachine=machines.find(m=>m.id===id);if(!selectedMachine)return;const type=machineType(selectedMachine);$("greaseMachineTitle").textContent=selectedMachine.name;$("greaseMachineMeta").textContent=`${TYPE_LABELS[type]||"Type not mapped"} · ${selectedMachine.serialNumber?"S/N "+selectedMachine.serialNumber:"No serial number"}${selectedMachine.branch?" · "+selectedMachine.branch:""}`;$("greaseDate").value=todayISO();$("greaseHours").value=selectedMachine.currentHours??"";$("greaseOperative").value="";$("greaseProduct").value="";$("greaseBatch").value="";$("visualResult").value="clear";$("visualNotes").value="";$("visualCreateDefect").checked=true;$("additionalPointsNotes").value="";$("greaseGeneralNotes").value="";$("greaseConfirm").checked=false;toggleVisualNotes();renderGreasePoints();showScreen("grease")}
   function renderGreasePoints(){const type=machineType(selectedMachine),points=STANDARD_POINTS[type]||[];pointState={};$("pointCount").textContent=points.length;if(!points.length){$("greasePointsList").innerHTML='<div class="alert red">No standard list is mapped for this machine type. Use the grease applier notes to record work completed and raise any issues.</div>';return}$("greasePointsList").innerHTML=points.map((p,i)=>{pointState[p[0]]={pointId:p[0],pointName:p[1],result:"",notes:""};return `<div class="point-card" id="point-${i}"><div class="point-title">${esc(p[0])} — ${esc(p[1])}</div><div class="point-meta">Complete all applicable nipples/points in this standard area. The grease applier covers any additional machine-specific points.</div><div class="point-actions"><button class="greased" onclick="setPointResult(${i},'greased')">Greased</button><button class="na" onclick="setPointResult(${i},'not-required')">Not required</button><button class="unable" onclick="setPointResult(${i},'unable-to-grease')">Unable to grease</button><button class="defect" onclick="setPointResult(${i},'defect-found')">Defect found</button></div><div class="point-note"><label>Issue / defect notes <span class="required">*</span></label><textarea id="point-note-${i}" placeholder="Describe the blockage, damage, physical defect or action required."></textarea><label class="checkbox-row"><input id="point-defect-${i}" type="checkbox" checked><span>Create a linked CheckPlant defect.</span></label></div></div>`}).join("")}
