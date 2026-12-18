@@ -22,12 +22,16 @@
   <section id="screen-home" class="screen active">
     <h1 style="color:var(--navy);margin:4px 0 6px">CheckGrease</h1><p class="subtle">Record manual machine greasing, view completed PDF records and raise linked CheckPlant defects.</p>
     <div class="mode-grid"><div class="mode-card grease" onclick="startGrease()"><h2>Start Greasing</h2><p>Search by machine type, select a machine and record every grease point.</p></div><div class="mode-card history" onclick="showScreen('history')"><h2>Grease History & PDFs</h2><p>View or download a PDF for every completed grease record.</p></div><div class="mode-card history" onclick="showScreen('intervals')"><h2>Greasing Intervals</h2><p>Set the required greasing frequency for each individual asset.</p></div></div>
+    <button type="button" class="btn btn-secondary btn-block" style="margin-bottom:14px" onclick="showScreen('alerts')">Notifications <span id="greaseNotificationCount" class="badge grey" aria-live="polite">…</span></button>
+    <div class="card"><div class="section-title">CheckPlant Machines <span id="machineCount" class="badge navy">0</span></div><p class="subtle">All machines load from the live CheckPlant database. The grease applier covers any unique, attachment-specific or machine-specific points.</p><div id="homeMachineList"></div></div>
+  </section>
+  <section id="screen-alerts" class="screen">
+    <button class="back-link" onclick="goHome()">← Back to Home</button>
     <div class="card" id="greaseAlertsCard">
       <div class="section-title">Greasing Alerts <span id="greaseAlertCount" class="badge grey">Checking…</span></div>
       <p class="subtle">Automatic checks against each active machine’s configured interval (seven days by default). OOS / VOR assets are excluded using their live CheckPlant status.</p>
       <div id="greaseAlertList" aria-live="polite" class="subtle">Waiting for live machine and grease record data…</div>
     </div>
-    <div class="card"><div class="section-title">CheckPlant Machines <span id="machineCount" class="badge navy">0</span></div><p class="subtle">All machines load from the live CheckPlant database. The grease applier covers any unique, attachment-specific or machine-specific points.</p><div id="homeMachineList"></div></div>
   </section>
   <section id="screen-intervals" class="screen">
     <button class="back-link" onclick="goHome()">← Back to Home</button>
@@ -59,7 +63,7 @@
   let machines=[],greaseRecords=[],selectedMachine=null,selectedType="all",pointState={},lastPDF=null,lastPDFRecord=null;
   const $=id=>document.getElementById(id),todayISO=()=>new Date().toISOString().slice(0,10),esc=v=>String(v??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000)},setConn=(ok,text)=>{$("connDot").className="dot"+(ok?" online":"");$("connText").textContent=text},machineType=m=>m.greaseType||CATEGORY_DEFAULTS[m.categoryKey]||"",sortedMachines=()=>[...machines].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  function showScreen(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$("screen-"+name).classList.add("active");$("navHome").classList.toggle("active",name==="home");if(name==="home")renderHome();if(name==="select")renderTypeSelect();if(name==="intervals")renderGreaseIntervalSettings();if(name==="history"){populateHistoryTypes();populateHistoryMachines();renderHistory()}window.scrollTo(0,0)}function goHome(){showScreen("home")}function startGrease(){selectedMachine=null;selectedType="all";showScreen("select")}
+  function showScreen(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$("screen-"+name).classList.add("active");$("navHome").classList.toggle("active",name==="home");if(name==="home")renderHome();if(name==="alerts")renderGreaseAlerts();if(name==="select")renderTypeSelect();if(name==="intervals")renderGreaseIntervalSettings();if(name==="history"){populateHistoryTypes();populateHistoryMachines();renderHistory()}window.scrollTo(0,0)}function goHome(){showScreen("home")}function startGrease(){selectedMachine=null;selectedType="all";showScreen("select")}
   let greaseAlertMachinesReady=false,greaseAlertRecordsReady=false,greaseAlertMachineError=false,greaseAlertRecordError=false;
   const GREASE_DEFAULT_INTERVAL=7;
   function greaseIntervalValid(value){return typeof value==="number"&&Number.isInteger(value)&&value>=1&&value<=365}
@@ -139,15 +143,16 @@
   return rows.sort((a,b)=>(Number(b.missing)+Number(b.overdue))-(Number(a.missing)+Number(a.overdue))||(b.greaseAge??Infinity)-(a.greaseAge??Infinity)||String(a.machine.name||"").localeCompare(String(b.machine.name||"")));
 }
   function renderGreaseAlerts(){
-    const target=$("greaseAlertList"),count=$("greaseAlertCount");
+    const target=$("greaseAlertList"),count=$("greaseAlertCount"),notification=$("greaseNotificationCount");
     if(!target||!count)return;
     if(!greaseAlertMachinesReady||!greaseAlertRecordsReady||greaseAlertMachineError||greaseAlertRecordError){
-      count.className="badge grey";count.textContent="Not verified";
+      count.className="badge grey";count.textContent="Not verified";notification.className="badge grey";notification.textContent="…";notification.style.display="inline-block";
       target.textContent="Live data unavailable or still loading. Alerts cannot be verified until both machine and grease record data are current.";return;
     }
     const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const parts=Object.fromEntries(today.map(p=>[p.type,p.value]));
     const rows=greaseAlertRows(machines,greaseRecords,parts.year+"-"+parts.month+"-"+parts.day),ignored=machines.filter(m=>m.outOfService).length,active=machines.length-ignored;
+    const missingCount=rows.filter(r=>r.missing).length;notification.className="badge "+(missingCount?"red":"grey");notification.textContent=String(missingCount);notification.style.display=missingCount?"inline-block":"none";
     count.className="badge "+(rows.length?"red":"green");count.textContent=rows.length+" asset"+(rows.length===1?"":"s");
     target.replaceChildren();
     const summary=document.createElement("p");summary.textContent=active+" active assets checked · "+ignored+" OOS / VOR excluded · "+rows.filter(r=>r.overdue).length+" greasing overdue · "+rows.filter(r=>r.missing).length+" document missing / overdue";target.append(summary);
