@@ -84,42 +84,6 @@
         "athleteId": "194450"
       }
     },
-    "ENG_2_championship": {
-      "west bromwich albion": {
-        "team": "West Bromwich Albion",
-        "player": "Aune Heggebo",
-        "goals": 7,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "272749"
-      },
-      "sheffield united": {
-        "team": "Sheffield United",
-        "player": "Patrick Bamford",
-        "goals": 7,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "167114"
-      }
-    },
-    "ENG_3_league-one": {
-      "cambridge united": {
-        "team": "Cambridge United",
-        "player": "Ben Knight",
-        "goals": 5,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "281120"
-      },
-      "stevenage": {
-        "team": "Stevenage",
-        "player": "Josh Magennis",
-        "goals": 4,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "112423"
-      }
-    },
     "ENG_4_league-two": {
       "northampton town": {
         "team": "Northampton Town",
