@@ -224,7 +224,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focu
 <p class="progress-note">Add updates before pausing or when recording work completed so far.</p>
 <div id="serviceProgressHistory"></div><textarea id="serviceProgressNote" placeholder="Add a service progress note..."></textarea>
 <button class="btn btn-secondary btn-block" onclick="addServiceProgressNote()">Add Progress Note</button></div>
-<div class="card" id="cpServiceKitCard"><div class="section-title">Service Kit Used — Required</div><p id="cpServiceKitInfo" class="progress-note">Open the service job first.</p><button type="button" class="btn btn-secondary btn-block" id="cpServiceKitUsed" onclick="cpConfirmServiceKit()">Confirm Service Kit Used</button><p class="progress-note">Confirmation charges one kit to this service and requests one replacement when the service is signed off.</p></div><div class="card"><div class="section-title">Sign Off</div>
+<div class="card" id="cpServiceKitCard"><div class="section-title">Service Kit Used — Optional</div><p id="cpServiceKitInfo" class="progress-note">Open the service job first.</p><button type="button" class="btn btn-secondary btn-block" id="cpServiceKitUsed" onclick="cpConfirmServiceKit()">Confirm Service Kit Used</button><p class="progress-note">Confirm if a kit was used. You can complete the service without a kit price; the manager can allocate costs afterwards.</p></div><div class="card"><div class="section-title">Sign Off</div>
 <div class="row"><div><label>Name <span class="required-star">*</span></label><input type="text" id="svcSignName"></div><div><label>Date <span class="required-star">*</span></label><input type="date" id="svcSignDate"></div></div>
 <canvas class="sigPad" id="sigPadService"></canvas>
 <button class="btn btn-secondary" onclick="clearSig('sigPadService')">Clear Signature</button></div>
@@ -1394,7 +1394,7 @@ if(!currentEngineer){fail('Engineer sign-in required');requestEngineerSignIn();r
 if(!currentServiceMachine){fail('Select a machine first');return;}
 if(!currentServiceLiveJob){fail('Mark the service live before completing it');return;}
 if(!engineerIsLead(currentServiceLiveJob)){fail('Only the lead engineer can complete this service');return;}
-if(cpKitConfirmedJob!==currentServiceLiveJob.id){fail('Confirm Service Kit Used before signing off');return;}
+
 const techName=(document.getElementById('svcTechName').value||currentEngineer.name||'').trim();
 const signName=(document.getElementById('svcSignName').value||currentEngineer.name||'').trim();
 const signDate=document.getElementById('svcSignDate').value||todayISO();
@@ -1424,21 +1424,23 @@ try{
   const lolerDefectRef=lolerDefectId?db.collection('defects').doc():null;
   await db.runTransaction(async batch=>{
   const [freshJob,freshMachine,existingKit]=await Promise.all([batch.get(jobRef),batch.get(machineRef),batch.get(kitLedgerRef)]);
-  if(!freshJob.exists||!['active','paused'].includes(freshJob.data().status)||existingKit.exists)throw Error('Service already completed or unavailable');
+  if(!freshJob.exists||!['active','paused'].includes(freshJob.data().status))throw Error('Service already completed or unavailable');
   if(freshJob.data().machineId!==machineRef.id||freshJob.data().engineerId!==currentEngineer.id)throw Error('Service allocation changed');
   const kit=freshMachine.data()?.serviceKit;
-  if(!kit||!kit.name||typeof kit.cost!=='number'||!Number.isFinite(kit.cost)||kit.cost<0)throw Error('Manager must configure the service kit and saved cost for this machine');
-  if(cpKitConfirmedSignature!==cpKitSignature(kit))throw Error('Service kit changed; confirm the current kit again');
-  const cost=Math.round(kit.cost*100)/100;
+  const confirmed=cpKitConfirmedJob===jobRef.id;
+   record.serviceKitUsed=confirmed||existingKit.exists;record.serviceKitCostPending=!existingKit.exists;record.serviceKit=existingKit.exists?(freshJob.data().serviceKit||null):null;record.partCostTotal=Number(freshJob.data().partCostTotal)||0;
+   if(!existingKit.exists&&confirmed&&kit?.name&&typeof kit.cost==='number'&&Number.isFinite(kit.cost)&&kit.cost>=0&&cpKitConfirmedSignature===cpKitSignature(kit)){
+   const cost=Math.round(kit.cost*100)/100;
   const common={jobDocId:jobRef.id,jobId:record.recordId,machineId:machineRef.id,machineName:record.machineName,serialNumber:record.serialNumber,branch:record.branch,partName:kit.name,partNumber:kit.partNumber||'',quantity:1,supplierId:kit.supplierId||'',supplierName:kit.supplierName||''};
-  record.serviceKitUsed=true;record.serviceKit={name:kit.name,partNumber:kit.partNumber||'',cost,supplierId:common.supplierId,supplierName:common.supplierName};record.partCostTotal=(Number(freshJob.data().partCostTotal)||0)+cost;
+  record.serviceKitUsed=true;record.serviceKitCostPending=false;record.serviceKit={name:kit.name,partNumber:kit.partNumber||'',cost,supplierId:common.supplierId,supplierName:common.supplierName};record.partCostTotal=(Number(freshJob.data().partCostTotal)||0)+cost;
   batch.set(kitLedgerRef,{...common,requestId:kitRequestRef.id,type:'service_kit_consumption',unitCost:cost,deliveryCost:0,totalCost:cost,postedAt:firebase.firestore.FieldValue.serverTimestamp()});
   batch.set(kitRequestRef,{...common,jobDescription:'Replacement service kit — replenish stock',engineerId:currentEngineer.id,engineerName:currentEngineer.name,priority:'normal',notes:'Automatically raised when service kit was consumed. Replacement receipt must not charge this job again.',requestType:'service_kit_replenishment',jobCostAlreadyPosted:true,consumedKitCost:cost,stockChecked:true,stockReplenishment:false,status:'requested',unitCost:null,deliveryCost:0,totalCost:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  const machinePatch={currentHours:hoursNum,lastServiceHours:hoursNum,nextServiceDueHours:nextDue};
+  }
+   const machinePatch={currentHours:hoursNum,lastServiceHours:hoursNum,nextServiceDueHours:nextDue};
   if(lolerSection.status!=='na')machinePatch.loler={applies:true,lastExamDate:lolerCertDate||null,nextDueDate:lolerNextDue||null,examinerName:lolerExaminer||''};
   batch.set(recordRef,record);
   batch.update(db.collection('machines').doc(currentServiceMachine.id),machinePatch);
-  batch.update(jobRef,{status:'completed',completedAt:firebase.firestore.Timestamp.fromMillis(svcCompletedAt),jobDurationMs:svcDurationMs,activeStartedAt:null,hoursReading:hoursNum,finalNotes:record.notes,outcome:'Service completed',serviceKitUsed:true,serviceKit:record.serviceKit,partCostTotal:record.partCostTotal,updatedAt:firebase.firestore.Timestamp.now()});
+  batch.update(jobRef,{status:'completed',completedAt:firebase.firestore.Timestamp.fromMillis(svcCompletedAt),jobDurationMs:svcDurationMs,activeStartedAt:null,hoursReading:hoursNum,finalNotes:record.notes,outcome:'Service completed',serviceKitUsed:record.serviceKitUsed,serviceKitCostPending:record.serviceKitCostPending,serviceKit:record.serviceKit,partCostTotal:record.partCostTotal,updatedAt:firebase.firestore.Timestamp.now()});
   if(lolerSection.status==='defect'){
     const defectId=lolerDefectId;
     const defectRef=lolerDefectRef;
@@ -2270,14 +2272,14 @@ function cpRenderServiceKit(){
  const j=currentServiceLiveJob,k=cpCurrentKit();
  const valid=k&&k.name&&typeof k.cost==='number'&&Number.isFinite(k.cost)&&k.cost>=0;
  const confirmed=!!j&&cpKitConfirmedJob===j.id&&cpKitConfirmedSignature===cpKitSignature(k);
- btn.disabled=!j||!valid||!currentEngineer||!engineerIsLead(j);
+ btn.disabled=!j||!currentEngineer||!engineerIsLead(j);
  btn.textContent=confirmed?'✓ Service Kit Used — Confirmed':'Confirm Service Kit Used';
  btn.className='btn '+(confirmed?'btn-primary':'btn-secondary')+' btn-block';
- info.textContent=!j?'Open the service job first.':!valid?'No priced service kit configured. Ask the manager to set it up.':k.name+(k.partNumber?' — '+k.partNumber:'')+' | '+cpMoney(k.cost)+' per kit';
+ info.textContent=!j?'Open the service job first.':!valid?'No priced service kit configured. Confirm use if applicable; the manager can add costs later.':k.name+(k.partNumber?' — '+k.partNumber:'')+' | '+cpMoney(k.cost)+' per kit';
 }
 function cpConfirmServiceKit(){
  const j=currentServiceLiveJob,k=cpCurrentKit();
- if(!j||!currentEngineer||!engineerIsLead(j)||!k||!k.name||typeof k.cost!=='number'||!Number.isFinite(k.cost)||k.cost<0)return toast('Open your service job and configure its kit first');
+ if(!j||!currentEngineer||!engineerIsLead(j))return toast('Open your service job first');
  cpKitConfirmedJob=j.id;cpKitConfirmedSignature=cpKitSignature(k);cpRenderServiceKit();
 }
 function cpRenderKitRegister(){
