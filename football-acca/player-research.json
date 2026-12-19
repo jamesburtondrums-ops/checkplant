@@ -1,30 +1,14 @@
 {
-  "asOf": "2026-12-18",
+  "asOf": "2026-12-19",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
     "ENG_1_premier-league": {
-      "brentford": {
-        "team": "Brentford",
-        "player": "Keane Lewis-Potter",
-        "goals": 5,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "284490"
-      },
-      "newcastle united": {
-        "team": "Newcastle United",
-        "player": "Harvey Barnes",
-        "goals": 6,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "243386"
-      },
       "bournemouth": {
         "team": "AFC Bournemouth",
         "player": "Evanilson",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "102368"
       },
       "coventry city": {
@@ -32,7 +16,7 @@
         "player": "Jack Rudoni",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "286967"
       },
       "leeds united": {
@@ -40,7 +24,7 @@
         "player": "Dominic Calvert-Lewin",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "197717"
       },
       "fulham": {
@@ -48,7 +32,7 @@
         "player": "Rodrigo Muniz",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "301525"
       },
       "manchester city": {
@@ -56,7 +40,7 @@
         "player": "Erling Haaland",
         "goals": 13,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "253989"
       },
       "hull city": {
@@ -64,7 +48,7 @@
         "player": "Oliver McBurnie",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "193010"
       },
       "liverpool": {
@@ -72,7 +56,7 @@
         "player": "Alexander Isak",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "235662"
       },
       "tottenham hotspur": {
@@ -80,33 +64,261 @@
         "player": "James Maddison",
         "goals": 3,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "194450"
       }
     },
+    "ENG_2_championship": {
+      "burnley": {
+        "team": "Burnley",
+        "player": "Largie Ramazani",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "291435"
+      },
+      "stoke city": {
+        "team": "Stoke City",
+        "player": "George Hirst",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "241325"
+      },
+      "derby county": {
+        "team": "Derby County",
+        "player": "Sammie Szmodics",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "223547"
+      },
+      "lincoln city": {
+        "team": "Lincoln City",
+        "player": "Recco Hackett-Fairchild",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "245522"
+      },
+      "middlesbrough": {
+        "team": "Middlesbrough",
+        "player": "Will Lankshear",
+        "goals": 16,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "349181"
+      },
+      "portsmouth": {
+        "team": "Portsmouth",
+        "player": "Terry Devlin",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "338292"
+      },
+      "norwich city": {
+        "team": "Norwich City",
+        "player": "Mathias Kvistgaarden",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "304073"
+      },
+      "wolverhampton wanderers": {
+        "team": "Wolverhampton Wanderers",
+        "player": "Fernando López",
+        "goals": 8,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "395625"
+      },
+      "southampton": {
+        "team": "Southampton",
+        "player": "Cyle Larin",
+        "goals": 9,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "205024"
+      },
+      "blackburn rovers": {
+        "team": "Blackburn Rovers",
+        "player": "Andri Gudjohnsen",
+        "goals": 11,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "326075"
+      },
+      "wrexham": {
+        "team": "Wrexham",
+        "player": "Kieffer Moore",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "189605"
+      },
+      "queens park rangers": {
+        "team": "Queens Park Rangers",
+        "player": "Richard Kone",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "378784"
+      }
+    },
+    "ENG_3_league-one": {
+      "wimbledon": {
+        "team": "AFC Wimbledon",
+        "player": "Jayden Stockley",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "141329"
+      },
+      "oxford united": {
+        "team": "Oxford United",
+        "player": "Mark Harris",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "68601"
+      },
+      "blackpool": {
+        "team": "Blackpool",
+        "player": "Jerry Yates",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "214801"
+      },
+      "burton albion": {
+        "team": "Burton Albion",
+        "player": "Will Collar",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "243470"
+      },
+      "bromley": {
+        "team": "Bromley",
+        "player": "Victor Adeboyejo",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "213187"
+      },
+      "bradford city": {
+        "team": "Bradford City",
+        "player": "Aden Baldwin",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "212277"
+      },
+      "leyton orient": {
+        "team": "Leyton Orient",
+        "player": "Jaze Kabia",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "312533"
+      },
+      "notts county": {
+        "team": "Notts County",
+        "player": "Conor Grant",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "116200"
+      },
+      "plymouth argyle": {
+        "team": "Plymouth Argyle",
+        "player": "Aribim Pepple",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "346807"
+      },
+      "mansfield town": {
+        "team": "Mansfield Town",
+        "player": "Michael Smith",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "180496"
+      },
+      "reading": {
+        "team": "Reading",
+        "player": "Jack Marriott",
+        "goals": 10,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "186160"
+      },
+      "leicester city": {
+        "team": "Leicester City",
+        "player": "Emil Riis Jakobsen",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "243406"
+      },
+      "stockport county": {
+        "team": "Stockport County",
+        "player": "Kyle Wootton",
+        "goals": 11,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "207796"
+      },
+      "milton keynes dons": {
+        "team": "Milton Keynes Dons",
+        "player": "Aaron Collins",
+        "goals": 15,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "212351"
+      },
+      "wigan athletic": {
+        "team": "Wigan Athletic",
+        "player": "Jensen Weir",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "267880"
+      },
+      "peterborough united": {
+        "team": "Peterborough United",
+        "player": "Harry Leonard",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "345631"
+      },
+      "wycombe wanderers": {
+        "team": "Wycombe Wanderers",
+        "player": "Jayden Wareham",
+        "goals": 9,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "301058"
+      },
+      "doncaster rovers": {
+        "team": "Doncaster Rovers",
+        "player": "Owen Bailey",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-19",
+        "athleteId": "263123"
+      }
+    },
     "ENG_4_league-two": {
-      "northampton town": {
-        "team": "Northampton Town",
-        "player": "Jon Guthrie",
-        "goals": 2,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "177000"
-      },
-      "exeter city": {
-        "team": "Exeter City",
-        "player": "Jack Fitzwater",
-        "goals": 2,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
-        "athleteId": "227016"
-      },
       "accrington stanley": {
         "team": "Accrington Stanley",
         "player": "Josh Woods",
         "goals": 8,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "324308"
       },
       "chesterfield": {
@@ -114,7 +326,7 @@
         "player": "Dilan Kumar Markanday",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "283195"
       },
       "gillingham": {
@@ -122,7 +334,7 @@
         "player": "Ronan Hale",
         "goals": 8,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "274645"
       },
       "cheltenham town": {
@@ -130,7 +342,7 @@
         "player": "Charlie Mccann",
         "goals": 9,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "296625"
       },
       "grimsby town": {
@@ -138,7 +350,7 @@
         "player": "Iwan Morgan",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "387784"
       },
       "barnet": {
@@ -146,7 +358,7 @@
         "player": "Kabongo Tshimanga",
         "goals": 10,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "213526"
       },
       "newport county": {
@@ -154,7 +366,7 @@
         "player": "Shaquille Gwengwe",
         "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "3098716"
       },
       "oldham athletic": {
@@ -162,7 +374,7 @@
         "player": "Calum Kavanagh",
         "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "334798"
       },
       "port vale": {
@@ -170,7 +382,7 @@
         "player": "George Byers",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "207593"
       },
       "rotherham united": {
@@ -178,7 +390,7 @@
         "player": "Paul Mullin",
         "goals": 10,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "11547"
       },
       "rochdale": {
@@ -186,7 +398,7 @@
         "player": "Dajaune Brown",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "358408"
       },
       "bristol rovers": {
@@ -194,7 +406,7 @@
         "player": "Fabrizio Cavegn",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "350122"
       },
       "swindon town": {
@@ -202,7 +414,7 @@
         "player": "Aaron Drinan",
         "goals": 9,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "258483"
       },
       "tranmere rovers": {
@@ -210,7 +422,7 @@
         "player": "Dylan Jones",
         "goals": 8,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "179945"
       },
       "walsall": {
@@ -218,7 +430,7 @@
         "player": "Aaron Pressley",
         "goals": 11,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "294316"
       },
       "shrewsbury town": {
@@ -226,7 +438,7 @@
         "player": "George Lloyd",
         "goals": 5,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "261433"
       },
       "york city": {
@@ -234,7 +446,7 @@
         "player": "Ollie Pearce",
         "goals": 8,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "374666"
       },
       "crawley town": {
@@ -242,7 +454,7 @@
         "player": "Dylan Morgan",
         "goals": 4,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-18",
+        "asOf": "2026-12-19",
         "athleteId": "352878"
       }
     }
