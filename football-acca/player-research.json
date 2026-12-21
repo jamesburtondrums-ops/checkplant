@@ -1,14 +1,32 @@
 {
-  "asOf": "2026-12-20",
+  "asOf": "2026-12-21",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
+    "ENG_1_premier-league": {
+      "chelsea": {
+        "team": "Chelsea",
+        "player": "Morgan Rogers",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-21",
+        "athleteId": "265653"
+      },
+      "aston villa": {
+        "team": "Aston Villa",
+        "player": "Nicolas Jackson",
+        "goals": 9,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-21",
+        "athleteId": "308524"
+      }
+    },
     "ENG_3_league-one": {
       "mansfield town": {
         "team": "Mansfield Town",
         "player": "Michael Smith",
         "goals": 8,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-20",
+        "asOf": "2026-12-21",
         "athleteId": "180496"
       },
       "leyton orient": {
@@ -16,7 +34,7 @@
         "player": "Jaze Kabia",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-20",
+        "asOf": "2026-12-21",
         "athleteId": "312533"
       }
     }
