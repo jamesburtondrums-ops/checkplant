@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-25",
-  "sourceBuild": "2026-12-24T14:23:37Z",
+  "asOf": "2026-12-26",
+  "sourceBuild": "2026-12-26T07:30:44Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
@@ -144,8 +144,7 @@
         }
       ],
       "average_overround": 0.0575,
-      "marketStale": true,
-      "staleSource": true
+      "marketStale": true
     },
     "ENG_3_league-one": {
       "source": "open-matchday 2026/27",
@@ -269,8 +268,7 @@
         }
       ],
       "average_overround": 0.0705,
-      "marketStale": true,
-      "staleSource": true
+      "marketStale": true
     }
   },
   "warning": "No live bookmaker odds; historical odds are not an available betting price.",
@@ -279,10 +277,5 @@
     "https://github.com/openfootball/football.json",
     "https://www.football-data.co.uk/"
   ],
-  "sourceWarnings": [
-    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
-    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_4_league-two/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
-    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/fixtures_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
-    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/UEFA_1_champions-league/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached"
-  ]
+  "sourceWarnings": []
 }
