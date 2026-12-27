@@ -2,40 +2,6 @@
   "asOf": "2026-12-27",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
-    "ENG_1_premier-league": {
-      "manchester united": {
-        "team": "Manchester United",
-        "player": "Bruno Fernandes",
-        "goals": 7,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-27",
-        "athleteId": "124091"
-      },
-      "nottingham forest": {
-        "team": "Nottingham Forest",
-        "player": "Liam Delap",
-        "goals": 5,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-27",
-        "athleteId": "307114"
-      },
-      "crystal palace": {
-        "team": "Crystal Palace",
-        "player": "Jean-Philippe Mateta",
-        "goals": 5,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-27",
-        "athleteId": "241187"
-      },
-      "arsenal": {
-        "team": "Arsenal",
-        "player": "Kai Havertz",
-        "goals": 6,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2026-12-27",
-        "athleteId": "231182"
-      }
-    },
     "ENG_2_championship": {
       "wrexham": {
         "team": "Wrexham",
