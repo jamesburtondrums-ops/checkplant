@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-26",
-  "sourceBuild": "2026-12-26T07:30:44Z",
+  "asOf": "2026-12-27",
+  "sourceBuild": "2026-12-27T05:09:54Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
@@ -12,17 +12,17 @@
   "leagues": {
     "ENG_1_premier-league": {
       "source": "open-matchday 2026/27",
-      "results": 160,
-      "shot_matches": 160,
+      "results": 167,
+      "shot_matches": 167,
       "shot_coverage_pct": 100.0,
-      "home_win_rate": 0.4313,
-      "away_win_rate": 0.275,
-      "draw_rate": 0.2938,
-      "btts_rate": 0.525,
-      "goals_per_game": 2.83,
-      "goals_home_per_game": 1.58,
+      "home_win_rate": 0.4251,
+      "away_win_rate": 0.2814,
+      "draw_rate": 0.2934,
+      "btts_rate": 0.515,
+      "goals_per_game": 2.8,
+      "goals_home_per_game": 1.54,
       "goals_away_per_game": 1.25,
-      "latest": "2026-12-21",
+      "latest": "2026-12-26",
       "market_matches": 1290,
       "odds_matches": 1290,
       "home_win_calibration_buckets": [
@@ -144,21 +144,22 @@
         }
       ],
       "average_overround": 0.0575,
-      "marketStale": true
+      "marketStale": true,
+      "staleSource": true
     },
     "ENG_3_league-one": {
       "source": "open-matchday 2026/27",
-      "results": 232,
-      "shot_matches": 232,
+      "results": 244,
+      "shot_matches": 244,
       "shot_coverage_pct": 100.0,
-      "home_win_rate": 0.3879,
-      "away_win_rate": 0.306,
-      "draw_rate": 0.306,
-      "btts_rate": 0.5733,
-      "goals_per_game": 2.74,
-      "goals_home_per_game": 1.46,
-      "goals_away_per_game": 1.28,
-      "latest": "2026-12-22",
+      "home_win_rate": 0.3934,
+      "away_win_rate": 0.3074,
+      "draw_rate": 0.2992,
+      "btts_rate": 0.5697,
+      "goals_per_game": 2.75,
+      "goals_home_per_game": 1.48,
+      "goals_away_per_game": 1.27,
+      "latest": "2026-12-26",
       "market_matches": 1875,
       "odds_matches": 1875,
       "home_win_calibration_buckets": [
@@ -268,7 +269,8 @@
         }
       ],
       "average_overround": 0.0705,
-      "marketStale": true
+      "marketStale": true,
+      "staleSource": true
     }
   },
   "warning": "No live bookmaker odds; historical odds are not an available betting price.",
@@ -277,5 +279,14 @@
     "https://github.com/openfootball/football.json",
     "https://www.football-data.co.uk/"
   ],
-  "sourceWarnings": []
+  "sourceWarnings": [
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_4_league-two/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/fixtures_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_3_league-one/fixtures_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_4_league-two/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_4_league-two/fixtures_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached",
+    "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/UEFA_1_champions-league/results_2627.csv failed: HTTPError HTTP Error 503: Backend.max_conn reached"
+  ]
 }
