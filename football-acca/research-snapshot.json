@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-27",
-  "sourceBuild": "2026-12-27T05:09:54Z",
+  "asOf": "2026-12-28",
+  "sourceBuild": "2026-12-28T05:37:03Z",
   "version": "3",
   "historicalMatches": 6421,
   "market": {
@@ -12,17 +12,17 @@
   "leagues": {
     "ENG_1_premier-league": {
       "source": "open-matchday 2026/27",
-      "results": 167,
-      "shot_matches": 167,
+      "results": 170,
+      "shot_matches": 170,
       "shot_coverage_pct": 100.0,
-      "home_win_rate": 0.4251,
-      "away_win_rate": 0.2814,
-      "draw_rate": 0.2934,
-      "btts_rate": 0.515,
-      "goals_per_game": 2.8,
+      "home_win_rate": 0.4235,
+      "away_win_rate": 0.2824,
+      "draw_rate": 0.2941,
+      "btts_rate": 0.5176,
+      "goals_per_game": 2.79,
       "goals_home_per_game": 1.54,
       "goals_away_per_game": 1.25,
-      "latest": "2026-12-26",
+      "latest": "2026-12-27",
       "market_matches": 1290,
       "odds_matches": 1290,
       "home_win_calibration_buckets": [
