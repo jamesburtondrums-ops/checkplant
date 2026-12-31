@@ -2,6 +2,24 @@
   "asOf": "2026-12-31",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
+    "ENG_1_premier-league": {
+      "leeds united": {
+        "team": "Leeds United",
+        "player": "Dominic Calvert-Lewin",
+        "goals": 10,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-31",
+        "athleteId": "197717"
+      },
+      "everton": {
+        "team": "Everton",
+        "player": "Thierno Barry",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2026-12-31",
+        "athleteId": "301166"
+      }
+    },
     "ENG_2_championship": {
       "millwall": {
         "team": "Millwall",
