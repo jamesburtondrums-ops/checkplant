@@ -1,41 +1,187 @@
 {
-  "asOf": "2027-01-01",
+  "asOf": "2027-01-02",
   "source": "ESPN public soccer scoreboard goal leaders; partial competition-day coverage",
   "leagues": {
     "ENG_1_premier-league": {
-      "leeds united": {
-        "team": "Leeds United",
-        "player": "Dominic Calvert-Lewin",
-        "goals": 10,
-        "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2027-01-01",
-        "athleteId": "197717"
-      },
-      "everton": {
-        "team": "Everton",
-        "player": "Thierno Barry",
+      "arsenal": {
+        "team": "Arsenal",
+        "player": "Kai Havertz",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2027-01-01",
-        "athleteId": "301166"
-      }
-    },
-    "ENG_2_championship": {
-      "burnley": {
-        "team": "Burnley",
-        "player": "Largie Ramazani",
+        "asOf": "2027-01-02",
+        "athleteId": "231182"
+      },
+      "ipswich town": {
+        "team": "Ipswich Town",
+        "player": "Leif Davis",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "283086"
+      },
+      "brentford": {
+        "team": "Brentford",
+        "player": "Keane Lewis-Potter",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "284490"
+      },
+      "crystal palace": {
+        "team": "Crystal Palace",
+        "player": "Jean-Philippe Mateta",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "241187"
+      },
+      "liverpool": {
+        "team": "Liverpool",
+        "player": "Alexander Isak",
+        "goals": 7,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "235662"
+      },
+      "coventry city": {
+        "team": "Coventry City",
+        "player": "Jack Rudoni",
+        "goals": 5,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "286967"
+      },
+      "nottingham forest": {
+        "team": "Nottingham Forest",
+        "player": "Liam Delap",
         "goals": 6,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2027-01-01",
-        "athleteId": "291435"
+        "asOf": "2027-01-02",
+        "athleteId": "307114"
       },
-      "sheffield united": {
-        "team": "Sheffield United",
-        "player": "Patrick Bamford",
+      "fulham": {
+        "team": "Fulham",
+        "player": "Rodrigo Muniz",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "301525"
+      },
+      "sunderland": {
+        "team": "Sunderland",
+        "player": "Wilson Isidor",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "265915"
+      },
+      "hull city": {
+        "team": "Hull City",
+        "player": "Oliver McBurnie",
         "goals": 7,
         "source": "ESPN scoreboard competitor top scorer",
-        "asOf": "2027-01-01",
-        "athleteId": "167114"
+        "asOf": "2027-01-02",
+        "athleteId": "193010"
+      },
+      "bournemouth": {
+        "team": "AFC Bournemouth",
+        "player": "Evanilson",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "102368"
+      },
+      "aston villa": {
+        "team": "Aston Villa",
+        "player": "Nicolas Jackson",
+        "goals": 10,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "308524"
+      }
+    },
+    "ENG_3_league-one": {
+      "cambridge united": {
+        "team": "Cambridge United",
+        "player": "Ben Knight",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "281120"
+      },
+      "mansfield town": {
+        "team": "Mansfield Town",
+        "player": "Michael Smith",
+        "goals": 8,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "180496"
+      },
+      "plymouth argyle": {
+        "team": "Plymouth Argyle",
+        "player": "Aribim Pepple",
+        "goals": 6,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "346807"
+      },
+      "luton town": {
+        "team": "Luton Town",
+        "player": "Nahki Wells",
+        "goals": 18,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "155228"
+      },
+      "stockport county": {
+        "team": "Stockport County",
+        "player": "Kyle Wootton",
+        "goals": 12,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "207796"
+      },
+      "burton albion": {
+        "team": "Burton Albion",
+        "player": "Will Collar",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "243470"
+      }
+    },
+    "ENG_4_league-two": {
+      "gillingham": {
+        "team": "Gillingham",
+        "player": "Ronan Hale",
+        "goals": 10,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "274645"
+      },
+      "exeter city": {
+        "team": "Exeter City",
+        "player": "Charlie Cummins",
+        "goals": 2,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "380062"
+      },
+      "northampton town": {
+        "team": "Northampton Town",
+        "player": "Jon Guthrie",
+        "goals": 3,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "177000"
+      },
+      "bristol rovers": {
+        "team": "Bristol Rovers",
+        "player": "Fabrizio Cavegn",
+        "goals": 4,
+        "source": "ESPN scoreboard competitor top scorer",
+        "asOf": "2027-01-02",
+        "athleteId": "350122"
       }
     }
   }
